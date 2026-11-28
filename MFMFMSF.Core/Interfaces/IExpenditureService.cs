@@ -14,5 +14,7 @@ namespace MFMFMSF.Core.Interfaces
         Task<MonthlyExpendituresSatistics> GetMonthlyStatisticsAsync(int month, int year);
         Task<AnnualExpendituresSatistics> GetAnnualStatisticsAsync(int year);
         Task<TotalExpendituresStatistics> GetTotalStatisticsAsync();
+
+        Task<ExpenditureSearchResult> SearchAsync(string searchTerm, int page, int recordsPerPage);
     }
 }

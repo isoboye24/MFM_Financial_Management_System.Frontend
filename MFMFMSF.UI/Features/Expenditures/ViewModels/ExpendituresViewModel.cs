@@ -127,8 +127,6 @@ namespace MFMFMSF.UI.Features.Expenditures.ViewModels
             }
         }
 
-        
-
         public async Task LoadExpendituresAsync()
         {
             // Calculate the previous month, including January -> December.
@@ -136,27 +134,15 @@ namespace MFMFMSF.UI.Features.Expenditures.ViewModels
             var previousDate = selectedDate.AddMonths(-1);
 
             // Request current and previous month statistics.
-            var currentGivingTask =
-                _givingService.GetMonthlyStatisticsAsync(
-                    SelectedMonth, SelectedYear);
+            var currentGivingTask = _givingService.GetMonthlyStatisticsAsync(SelectedMonth, SelectedYear);
 
-            var previousGivingTask =
-                _givingService.GetMonthlyStatisticsAsync(
-                    previousDate.Month, previousDate.Year);
+            var previousGivingTask =  _givingService.GetMonthlyStatisticsAsync(previousDate.Month, previousDate.Year);
 
-            var currentExpenditureTask =
-                _expenditureService.GetMonthlyStatisticsAsync(
-                    SelectedMonth, SelectedYear);
+            var currentExpenditureTask = _expenditureService.GetMonthlyStatisticsAsync(SelectedMonth, SelectedYear);
 
-            var previousExpenditureTask =
-                _expenditureService.GetMonthlyStatisticsAsync(
-                    previousDate.Month, previousDate.Year);
+            var previousExpenditureTask = _expenditureService.GetMonthlyStatisticsAsync(previousDate.Month, previousDate.Year);
 
-            await Task.WhenAll(
-                currentGivingTask,
-                previousGivingTask,
-                currentExpenditureTask,
-                previousExpenditureTask);
+            await Task.WhenAll(currentGivingTask, previousGivingTask, currentExpenditureTask, previousExpenditureTask);
 
             MonthlyGivingStatistics = await currentGivingTask;
             _previousMonthGivingStatistics = await previousGivingTask;
@@ -167,31 +153,16 @@ namespace MFMFMSF.UI.Features.Expenditures.ViewModels
             ComparisonText = $"vs {previousDate.ToString("MMM yyyy")}";
 
             // Income increases are positive; decreases are negative.
-            OfferingsTrend = CalculateTrend(
-                MonthlyGivingStatistics.MonthlyOfferings,
-                _previousMonthGivingStatistics.MonthlyOfferings,
-                higherIsBetter: true);
+            OfferingsTrend = CalculateTrend(MonthlyGivingStatistics.MonthlyOfferings, _previousMonthGivingStatistics.MonthlyOfferings, higherIsBetter: true);
 
-            TithesTrend = CalculateTrend(
-                MonthlyGivingStatistics.MonthlyTithes,
-                _previousMonthGivingStatistics.MonthlyTithes,
-                higherIsBetter: true);
+            TithesTrend = CalculateTrend(MonthlyGivingStatistics.MonthlyTithes, _previousMonthGivingStatistics.MonthlyTithes, higherIsBetter: true);
 
-            SeedsTrend = CalculateTrend(
-                MonthlyGivingStatistics.MonthlySeeds,
-                _previousMonthGivingStatistics.MonthlySeeds,
-                higherIsBetter: true);
+            SeedsTrend = CalculateTrend(MonthlyGivingStatistics.MonthlySeeds, _previousMonthGivingStatistics.MonthlySeeds, higherIsBetter: true);
 
-            OtherIncomeTrend = CalculateTrend(
-                MonthlyGivingStatistics.MonthlyOtherIncome,
-                _previousMonthGivingStatistics.MonthlyOtherIncome,
-                higherIsBetter: true);
+            OtherIncomeTrend = CalculateTrend(MonthlyGivingStatistics.MonthlyOtherIncome, _previousMonthGivingStatistics.MonthlyOtherIncome, higherIsBetter: true);
 
             // Increased expenditure is shown in red.
-            ExpendituresTrend = CalculateTrend(
-                MonthlyExpendituresStatistics.MonthlyExpenditures,
-                _previousMonthExpendituresStatistics.MonthlyExpenditures,
-                higherIsBetter: false);
+            ExpendituresTrend = CalculateTrend(MonthlyExpendituresStatistics.MonthlyExpenditures, _previousMonthExpendituresStatistics.MonthlyExpenditures, higherIsBetter: false);
 
 
             var expenditures = await _expenditureService.GetByMonthAndYearAsync(SelectedMonth, SelectedYear, 1, 10);
@@ -199,11 +170,14 @@ namespace MFMFMSF.UI.Features.Expenditures.ViewModels
             _selectedPeriodExpenditures.Clear();
             _selectedPeriodExpenditures.AddRange(expenditures);
 
-            Expenditures.Clear();
-
-            foreach (var expenditure in expenditures)
+            if (!IsSearching)
             {
-                Expenditures.Add(expenditure);
+                Expenditures.Clear();
+
+                foreach (var expenditure in expenditures)
+                {
+                    Expenditures.Add(expenditure);
+                }
             }
         }
 
@@ -239,9 +213,6 @@ namespace MFMFMSF.UI.Features.Expenditures.ViewModels
                 OnPropertyChanged();
             }
         }
-
-
-
 
         // =====================================================
         // MONTHLY STATISTICS
@@ -366,9 +337,16 @@ namespace MFMFMSF.UI.Features.Expenditures.ViewModels
         // =====================================================
         // SEARCH MACHINE
         // =====================================================
+
         private readonly List<ExpendituresByMonthAndYear> _selectedPeriodExpenditures = new();
 
         private string _searchText = string.Empty;
+
+        private CancellationTokenSource? _searchCancellationTokenSource;
+
+        private const int SearchPageSize = 10;
+
+
 
         public string SearchText
         {
@@ -380,6 +358,7 @@ namespace MFMFMSF.UI.Features.Expenditures.ViewModels
 
                 _searchText = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(IsSearching));
 
                 _ = SearchExpendituresAsync();
             }
@@ -390,34 +369,48 @@ namespace MFMFMSF.UI.Features.Expenditures.ViewModels
 
         private async Task SearchExpendituresAsync()
         {
+            _searchCancellationTokenSource?.Cancel();
+            _searchCancellationTokenSource?.Dispose();
+
+            _searchCancellationTokenSource = new CancellationTokenSource();
+
+            var cancellationToken = _searchCancellationTokenSource.Token;
+
             if (string.IsNullOrWhiteSpace(SearchText))
             {
                 RestoreSelectedPeriodExpenditures();
                 return;
             }
 
-            var allExpenditures = await _expenditureService.GetAllAsync();
+            try
+            {
+                // Debounce: wait briefly after the user stops typing.
+                await Task.Delay(400, cancellationToken);
 
-            var searchTerm = SearchText.Trim();
+                var result = await _expenditureService.SearchAsync(
+                    SearchText.Trim(),
+                    1,
+                    SearchPageSize);
 
-            var results = allExpenditures
-                .Where(x =>
-                    x.Summary.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
-                    x.Amount.ToString().Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
-                    x.Date.ToString("dd/MM/yyyy").Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
-                .Select(x => new ExpendituresByMonthAndYear
+                cancellationToken.ThrowIfCancellationRequested();
+
+                Expenditures.Clear();
+
+                foreach (var expenditure in result.Items)
                 {
-                    Id = x.Id,
-                    Date = x.Date.ToDateTime(TimeOnly.MinValue),
-                    Summary = x.Summary,
-                    Amount = x.Amount
-                })
-                .ToList();
-
-            Expenditures.Clear();
-
-            foreach (var expenditure in results)
-                Expenditures.Add(expenditure);
+                    Expenditures.Add(new ExpendituresByMonthAndYear
+                    {
+                        Id = expenditure.Id,
+                        Date = expenditure.Date.ToDateTime(TimeOnly.MinValue),
+                        Summary = expenditure.Summary,
+                        Amount = expenditure.Amount
+                    });
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // A newer search has replaced this one.
+            }
         }
 
         private void RestoreSelectedPeriodExpenditures()

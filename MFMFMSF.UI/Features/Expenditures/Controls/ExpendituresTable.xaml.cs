@@ -45,6 +45,12 @@ namespace MFMFMSF.UI.Features.Expenditures.Controls
             ViewExpenditure(expenditure);
         }
 
+        private void ClearSearchButton_Click(object sender, RoutedEventArgs e)
+        {
+            SearchTextBox.Clear();
+            SearchTextBox.Focus();
+        }
+
         // =====================================================
         // EXPENDITURES
         // =====================================================

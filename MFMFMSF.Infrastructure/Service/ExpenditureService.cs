@@ -79,5 +79,34 @@ namespace MFMFMSF.Infrastructure.Service
 
             return statistics ?? new TotalExpendituresStatistics();
         }
+
+        public async Task<ExpenditureSearchResult> SearchAsync(string searchTerm, int page, int recordsPerPage)
+        {
+            var url = $"{Endpoint}/search" +
+             $"?searchTerm={Uri.EscapeDataString(searchTerm)}" +
+             $"&page={page}" +
+             $"&recordsPerPage={recordsPerPage}";
+
+            var response = await _httpClient.GetAsync(url);
+
+            response.EnsureSuccessStatusCode();
+
+            var expenditures = await response.Content
+                .ReadFromJsonAsync<List<ExpenditureListItem>>();
+
+            var totalCount = 0;
+
+            if (response.Headers.TryGetValues(
+                "Total-amount-of-records", out var values))
+            {
+                int.TryParse(values.FirstOrDefault(), out totalCount);
+            }
+
+            return new ExpenditureSearchResult
+            {
+                Items = expenditures ?? [],
+                TotalAmountOfRecords = totalCount
+            };
+        }
     }
 }
