@@ -26,6 +26,9 @@ namespace MFMFMSF.UI.Features.Meetings.ViewModels
         public ObservableCollection<MeetingsByMonthAndYear> Meetings { get; } = new();
 
         public ICommand AddMeetingCommand { get; }
+        public ICommand PreviousSearchPageCommand { get; }
+        public ICommand NextSearchPageCommand { get; }
+        public ICommand ClearSearchCommand { get; }
 
         // =====================================================
         // SERVICES
@@ -50,6 +53,9 @@ namespace MFMFMSF.UI.Features.Meetings.ViewModels
             _expenditureService = expenditureService;
 
             AddMeetingCommand =  new RelayCommand(_ => AddMeeting());
+            PreviousSearchPageCommand = new RelayCommand(parameter => _ = LoadSearchPageAsync(CurrentSearchPage - 1));
+            NextSearchPageCommand = new RelayCommand(parameter => _ = LoadSearchPageAsync(CurrentSearchPage + 1));
+            ClearSearchCommand = new RelayCommand(_ => SearchText = string.Empty);
 
             SelectedMonth = DateTime.Now.Month;
             SelectedYear = DateTime.Now.Year;
@@ -211,6 +217,9 @@ namespace MFMFMSF.UI.Features.Meetings.ViewModels
 
             var meetings = await _meetingService.GetByMonthAndYearAsync(SelectedMonth, SelectedYear, 1, 1000);
 
+            _selectedPeriodMeetings.Clear();
+            _selectedPeriodMeetings.AddRange(meetings);
+
             Meetings.Clear();
 
             foreach (var meeting in meetings)
@@ -359,6 +368,176 @@ namespace MFMFMSF.UI.Features.Meetings.ViewModels
 
             await LoadMeetingsAsync();
         }
+
+
+        // =====================================================
+        // SEARCH MACHINE
+        // =====================================================
+
+        private readonly List<MeetingsByMonthAndYear> _selectedPeriodMeetings = new();
+
+        private string _searchText = string.Empty;
+
+        private CancellationTokenSource? _searchCancellationTokenSource;
+
+        private const int SearchPageSize = 10;
+
+        private int _currentSearchPage = 1;
+        private int _totalSearchRecords;
+
+        public int CurrentSearchPage
+        {
+            get => _currentSearchPage;
+            private set
+            {
+                if (_currentSearchPage == value)
+                    return;
+
+                _currentSearchPage = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsPreviousSearchPageEnabled));
+                OnPropertyChanged(nameof(IsNextSearchPageEnabled));
+            }
+        }
+
+        public int TotalSearchPages =>
+            (int)Math.Ceiling((double)_totalSearchRecords / SearchPageSize);
+
+        public bool IsSearchPaginationVisible =>
+            IsSearching && _totalSearchRecords > SearchPageSize;
+
+        public bool IsPreviousSearchPageEnabled =>
+            CurrentSearchPage > 1;
+
+        public bool IsNextSearchPageEnabled =>
+            CurrentSearchPage < TotalSearchPages;
+
+        public string SearchText
+        {
+            get => _searchText;
+            set
+            {
+                if (_searchText == value)
+                    return;
+
+                _searchText = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsSearching));
+
+                CurrentSearchPage = 1;
+                _ = SearchMeetingsAsync();
+            }
+        }
+
+        public bool IsSearching => !string.IsNullOrWhiteSpace(SearchText);
+
+
+        private async Task SearchMeetingsAsync()
+        {
+            _searchCancellationTokenSource?.Cancel();
+            _searchCancellationTokenSource?.Dispose();
+
+            _searchCancellationTokenSource = new CancellationTokenSource();
+
+            var cancellationToken = _searchCancellationTokenSource.Token;
+
+            if (string.IsNullOrWhiteSpace(SearchText))
+            {
+                _totalSearchRecords = 0;
+                CurrentSearchPage = 1;
+
+                OnPropertyChanged(nameof(TotalSearchPages));
+                OnPropertyChanged(nameof(IsSearchPaginationVisible));
+
+                RestoreSelectedPeriodMeetings();
+                return;
+            }
+
+            try
+            {
+                await Task.Delay(400, cancellationToken);
+
+                var result = await _meetingService.SearchAsync(
+                    SearchText.Trim(),
+                    1,
+                    SearchPageSize);
+
+                cancellationToken.ThrowIfCancellationRequested();
+
+                CurrentSearchPage = 1;
+                _totalSearchRecords = result.TotalAmountOfRecords;
+
+                OnPropertyChanged(nameof(TotalSearchPages));
+                OnPropertyChanged(nameof(IsSearchPaginationVisible));
+                OnPropertyChanged(nameof(IsNextSearchPageEnabled));
+
+                DisplaySearchResults(result.Items);
+            }
+            catch (OperationCanceledException)
+            {
+                // A newer search has replaced this one.
+            }
+        }
+
+        private async Task LoadSearchPageAsync(int page)
+        {
+            if (page < 1 || page > TotalSearchPages)
+                return;
+
+            if (!IsSearching)
+                return;
+
+            try
+            {
+                var result = await _meetingService.SearchAsync(
+                    SearchText.Trim(),
+                    page,
+                    SearchPageSize);
+
+                if (SearchText.Trim().Length == 0)
+                    return;
+
+                CurrentSearchPage = page;
+
+                DisplaySearchResults(result.Items);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(
+                    $"Search pagination failed: {ex.Message}");
+            }
+        }
+
+        private void DisplaySearchResults(
+            IReadOnlyList<MeetingListItem> items)
+        {
+            Meetings.Clear();
+
+            foreach (var meeting in items)
+            {
+                Meetings.Add(new MeetingsByMonthAndYear
+                {
+                    Id = meeting.Id,
+                    MessageTitle = meeting.MessageTitle,
+                    Date = meeting.Date,
+                    Summary = meeting.Summary,
+                    Minister = meeting.Minister,
+                    NoOfMaleAttendance = meeting.NoOfMaleAttendance,
+                    NoOfFemaleAttendance = meeting.NoOfFemaleAttendance,
+                    NoOfChildrenAttendance = meeting.NoOfChildrenAttendance,
+                    MeetingCategory = meeting.MeetingCategory
+                });
+            }
+        }
+
+        private void RestoreSelectedPeriodMeetings()
+        {
+            Meetings.Clear();
+
+            foreach (var expenditure in _selectedPeriodMeetings)
+                Meetings.Add(expenditure);
+        }
+
 
 
         private void OnPropertyChanged([CallerMemberName] string? propertyName = null)

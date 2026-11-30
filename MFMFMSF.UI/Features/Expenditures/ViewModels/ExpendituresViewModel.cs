@@ -38,7 +38,6 @@ namespace MFMFMSF.UI.Features.Expenditures.ViewModels
 
             AddExpenditureCommand = new RelayCommand(_ => AddExpenditure());
             PreviousSearchPageCommand = new RelayCommand(parameter => _ = LoadSearchPageAsync(CurrentSearchPage - 1));
-
             NextSearchPageCommand = new RelayCommand(parameter => _ = LoadSearchPageAsync(CurrentSearchPage + 1));
 
             SelectedMonth = DateTime.Now.Month;

@@ -1,4 +1,5 @@
 ﻿using MFMFMSF.Core.Interfaces;
+using MFMFMSF.Core.Models.Expenditures;
 using MFMFMSF.Core.Models.Workers;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -93,6 +94,35 @@ namespace MFMFMSF.Infrastructure.Service
             var statistics = await _httpClient.GetFromJsonAsync<TotalMemberStatistics>($"{Endpoint}/total/statistics");
 
             return statistics ?? new TotalMemberStatistics();
+        }
+
+        public async Task<WorkerSearchResult> SearchAsync(string searchTerm, int page, int recordsPerPage)
+        {
+            var url = $"{Endpoint}/search" +
+             $"?searchTerm={Uri.EscapeDataString(searchTerm)}" +
+             $"&page={page}" +
+             $"&recordsPerPage={recordsPerPage}";
+
+            var response = await _httpClient.GetAsync(url);
+
+            response.EnsureSuccessStatusCode();
+
+            var workers = await response.Content
+                .ReadFromJsonAsync<List<WorkersListItem>>();
+
+            var totalCount = 0;
+
+            if (response.Headers.TryGetValues(
+                "Total-amount-of-records", out var values))
+            {
+                int.TryParse(values.FirstOrDefault(), out totalCount);
+            }
+
+            return new WorkerSearchResult
+            {
+                Items = workers ?? [],
+                TotalAmountOfRecords = totalCount
+            };
         }
     }
 }

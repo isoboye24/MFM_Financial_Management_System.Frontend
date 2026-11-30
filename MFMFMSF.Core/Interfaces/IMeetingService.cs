@@ -11,5 +11,7 @@ namespace MFMFMSF.Core.Interfaces
         Task DeleteAsync(Guid id);
 
         Task<IReadOnlyList<MeetingsByMonthAndYear>> GetByMonthAndYearAsync(int month, int year, int page, int recordsPerPage);
+
+        Task<MeetingSearchResult> SearchAsync(string searchTerm, int page, int recordsPerPage);
     }
 }

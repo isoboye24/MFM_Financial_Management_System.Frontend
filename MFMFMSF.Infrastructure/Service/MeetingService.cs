@@ -1,5 +1,4 @@
 ﻿using MFMFMSF.Core.Interfaces;
-using MFMFMSF.Core.Models.Expenditures;
 using MFMFMSF.Core.Models.Meetings;
 using System.Net.Http.Json;
 
@@ -67,6 +66,35 @@ namespace MFMFMSF.Infrastructure.Service
             var meetings = await _httpClient.GetFromJsonAsync<List<MeetingsByMonthAndYear>>(url);
 
             return meetings ?? new List<MeetingsByMonthAndYear>();
+        }
+
+        public async Task<MeetingSearchResult> SearchAsync(string searchTerm, int page, int recordsPerPage)
+        {
+            var url = $"{Endpoint}/search" +
+             $"?searchTerm={Uri.EscapeDataString(searchTerm)}" +
+             $"&page={page}" +
+             $"&recordsPerPage={recordsPerPage}";
+
+            var response = await _httpClient.GetAsync(url);
+
+            response.EnsureSuccessStatusCode();
+
+            var meetings = await response.Content
+                .ReadFromJsonAsync<List<MeetingListItem>>();
+
+            var totalCount = 0;
+
+            if (response.Headers.TryGetValues(
+                "Total-amount-of-records", out var values))
+            {
+                int.TryParse(values.FirstOrDefault(), out totalCount);
+            }
+
+            return new MeetingSearchResult
+            {
+                Items = meetings ?? [],
+                TotalAmountOfRecords = totalCount
+            };
         }
     }
 }

@@ -13,5 +13,7 @@ namespace MFMFMSF.Core.Interfaces
         Task DeleteAsync(Guid id);
 
         Task<TotalMemberStatistics> GetTotalStatisticsAsync();
+
+        Task<WorkerSearchResult> SearchAsync(string searchTerm, int page, int recordsPerPage);
     }
 }

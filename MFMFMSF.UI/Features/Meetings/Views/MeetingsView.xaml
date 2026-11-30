@@ -61,20 +61,14 @@
                     Height="Auto"                       
                     CornerRadius="15"
                         Margin="0,0,0,40">
-                                    <lv2:MeetingsTable
-                        Meetings="{Binding DataContext.Meetings,
-                                           RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        NavigationService="{Binding DataContext.NavigationService,
-                                                    RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        MeetingCategoryService="{Binding DataContext.MeetingCategoryService,
-                                                          RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        MeetingService="{Binding DataContext.MeetingService,
-                                                  RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        GivingCategoryService="{Binding DataContext.GivingCategoryService,
-                                RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        GivingService="{Binding DataContext.GivingService,
-                         RelativeSource={RelativeSource AncestorType=UserControl}}"/>
-                
+                    <lv2:MeetingsTable
+    Meetings="{Binding Meetings}"
+    NavigationService="{Binding NavigationService}"
+    MeetingCategoryService="{Binding MeetingCategoryService}"
+    MeetingService="{Binding MeetingService}"
+    GivingCategoryService="{Binding GivingCategoryService}"
+    GivingService="{Binding GivingService}"/>
+
                 </Border>
 
                 <Border Grid.Row="1"

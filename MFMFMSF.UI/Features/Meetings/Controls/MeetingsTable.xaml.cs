@@ -29,8 +29,6 @@ namespace MFMFMSF.UI.Features.Meetings.Controls
 
             DeleteMeetingCommand =
                 new RelayCommandGeneric<MeetingsByMonthAndYear>(DeleteMeeting);
-
-            DataContext = this;
         }
 
 
