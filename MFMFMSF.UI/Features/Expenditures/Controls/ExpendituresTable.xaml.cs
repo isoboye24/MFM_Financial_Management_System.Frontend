@@ -28,23 +28,6 @@ namespace MFMFMSF.UI.Features.Expenditures.Controls
             DeleteExpenditureCommand = new RelayCommandGeneric<ExpendituresByMonthAndYear>(DeleteExpenditure);
         }
 
-        private void ViewExpenditureButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (sender is not Button button ||
-                button.DataContext is not ExpendituresByMonthAndYear expenditure)
-            {
-                MessageBox.Show(
-                    "Unable to identify the selected expenditure record.",
-                    "View Expenditure",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning);
-
-                return;
-            }
-
-            ViewExpenditure(expenditure);
-        }
-
         private void ClearSearchButton_Click(object sender, RoutedEventArgs e)
         {
             SearchTextBox.Clear();

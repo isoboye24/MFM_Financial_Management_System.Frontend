@@ -7,6 +7,7 @@ using MFMFMSF.UI.Navigation;
 using MFMFMSF.UI.Utilities;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -384,15 +385,21 @@ namespace MFMFMSF.UI.Features.Expenditures.ViewModels
 
             try
             {
-                // Debounce: wait briefly after the user stops typing.
                 await Task.Delay(400, cancellationToken);
 
+                var searchTerm = SearchText.Trim();
+
+                Debug.WriteLine($"Searching for: {searchTerm}");
+
                 var result = await _expenditureService.SearchAsync(
-                    SearchText.Trim(),
+                    searchTerm,
                     1,
                     SearchPageSize);
 
                 cancellationToken.ThrowIfCancellationRequested();
+
+                Debug.WriteLine($"Total records: {result.TotalAmountOfRecords}");
+                Debug.WriteLine($"Returned records: {result.Items.Count}");
 
                 Expenditures.Clear();
 
@@ -401,7 +408,7 @@ namespace MFMFMSF.UI.Features.Expenditures.ViewModels
                     Expenditures.Add(new ExpendituresByMonthAndYear
                     {
                         Id = expenditure.Id,
-                        Date = expenditure.Date.ToDateTime(TimeOnly.MinValue),
+                        Date = expenditure.Date,
                         Summary = expenditure.Summary,
                         Amount = expenditure.Amount
                     });
@@ -410,6 +417,10 @@ namespace MFMFMSF.UI.Features.Expenditures.ViewModels
             catch (OperationCanceledException)
             {
                 // A newer search has replaced this one.
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"SEARCH ERROR: {ex}");
             }
         }
 
