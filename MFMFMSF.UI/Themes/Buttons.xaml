@@ -1047,4 +1047,67 @@
         </Setter>
     </Style>
 
+    
+    <!-- ===================================================== -->
+    <!-- PAGINATION BUTTONS -->
+    <!-- ===================================================== -->
+
+    <Style x:Key="SubtlePaginationButton" TargetType="Button">
+        <Setter Property="Background"
+        Value="{DynamicResource PaginationButtonBackgroundBrush}"/>
+        <Setter Property="Foreground"
+        Value="{DynamicResource PaginationButtonTextBrush}"/>
+        <Setter Property="BorderBrush"
+        Value="{DynamicResource PaginationButtonBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="16,8"/>
+        <Setter Property="FontFamily" Value="Segoe UI"/>
+        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="MinWidth" Value="85"/>
+        <Setter Property="Height" Value="36"/>
+
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="ButtonBorder"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="7"
+                    SnapsToDevicePixels="True">
+
+                        <ContentPresenter
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    RecognizesAccessKey="True"/>
+                    </Border>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ButtonBorder"
+                            Property="Background"
+                            Value="{DynamicResource PaginationButtonHoverBrush}"/>
+                            <Setter TargetName="ButtonBorder"
+                            Property="BorderBrush"
+                            Value="{DynamicResource PrimaryBrush}"/>
+                        </Trigger>
+
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="ButtonBorder"
+                            Property="Background"
+                            Value="{DynamicResource PaginationButtonPressedBrush}"/>
+                        </Trigger>
+
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                            <Setter Property="Cursor" Value="Arrow"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
 </ResourceDictionary>

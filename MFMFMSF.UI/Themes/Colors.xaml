@@ -108,6 +108,19 @@
     <SolidColorBrush x:Key="InputFocusBrush" Color="#6654D9"/>
     <SolidColorBrush x:Key="InputPlaceholderBrush" Color="#98A2B3"/>
 
+
+
+    <!-- ===================================================== -->
+    <!-- PAGINATION BUTTONS -->
+    <!-- ===================================================== -->
+
+    <SolidColorBrush x:Key="PaginationButtonBackgroundBrush" Color="#F5F3FF"/>
+    <SolidColorBrush x:Key="PaginationButtonHoverBrush" Color="#EEE9FF"/>
+    <SolidColorBrush x:Key="PaginationButtonPressedBrush" Color="#DDD5FF"/>
+    <SolidColorBrush x:Key="PaginationButtonBorderBrush" Color="#E4DEFF"/>
+    <SolidColorBrush x:Key="PaginationButtonTextBrush" Color="#5B4BDB"/>
+
+
     <!-- Dropdown and calendar -->
     <SolidColorBrush x:Key="PopupBackgroundBrush" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="PopupHoverBrush" Color="#F2F0FF"/>

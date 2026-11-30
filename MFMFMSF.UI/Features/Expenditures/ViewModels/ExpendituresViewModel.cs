@@ -21,6 +21,8 @@ namespace MFMFMSF.UI.Features.Expenditures.ViewModels
         private readonly IExpenditureService _expenditureService;
 
         public ICommand AddExpenditureCommand { get; }
+        public ICommand PreviousSearchPageCommand { get; }
+        public ICommand NextSearchPageCommand { get; }
 
 
         public INavigationService NavigationService => _navigationService;
@@ -35,6 +37,9 @@ namespace MFMFMSF.UI.Features.Expenditures.ViewModels
             _expenditureService = expenditureService;
 
             AddExpenditureCommand = new RelayCommand(_ => AddExpenditure());
+            PreviousSearchPageCommand = new RelayCommand(parameter => _ = LoadSearchPageAsync(CurrentSearchPage - 1));
+
+            NextSearchPageCommand = new RelayCommand(parameter => _ = LoadSearchPageAsync(CurrentSearchPage + 1));
 
             SelectedMonth = DateTime.Now.Month;
             SelectedYear = DateTime.Now.Year;
@@ -347,7 +352,35 @@ namespace MFMFMSF.UI.Features.Expenditures.ViewModels
 
         private const int SearchPageSize = 10;
 
+        private int _currentSearchPage = 1;
+        private int _totalSearchRecords;
 
+        public int CurrentSearchPage
+        {
+            get => _currentSearchPage;
+            private set
+            {
+                if (_currentSearchPage == value)
+                    return;
+
+                _currentSearchPage = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsPreviousSearchPageEnabled));
+                OnPropertyChanged(nameof(IsNextSearchPageEnabled));
+            }
+        }
+
+        public int TotalSearchPages =>
+            (int)Math.Ceiling((double)_totalSearchRecords / SearchPageSize);
+
+        public bool IsSearchPaginationVisible =>
+            IsSearching && _totalSearchRecords > SearchPageSize;
+
+        public bool IsPreviousSearchPageEnabled =>
+            CurrentSearchPage > 1;
+
+        public bool IsNextSearchPageEnabled =>
+            CurrentSearchPage < TotalSearchPages;
 
         public string SearchText
         {
@@ -361,6 +394,7 @@ namespace MFMFMSF.UI.Features.Expenditures.ViewModels
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(IsSearching));
 
+                CurrentSearchPage = 1;
                 _ = SearchExpendituresAsync();
             }
         }
@@ -379,6 +413,12 @@ namespace MFMFMSF.UI.Features.Expenditures.ViewModels
 
             if (string.IsNullOrWhiteSpace(SearchText))
             {
+                _totalSearchRecords = 0;
+                CurrentSearchPage = 1;
+
+                OnPropertyChanged(nameof(TotalSearchPages));
+                OnPropertyChanged(nameof(IsSearchPaginationVisible));
+
                 RestoreSelectedPeriodExpenditures();
                 return;
             }
@@ -387,40 +427,71 @@ namespace MFMFMSF.UI.Features.Expenditures.ViewModels
             {
                 await Task.Delay(400, cancellationToken);
 
-                var searchTerm = SearchText.Trim();
-
-                Debug.WriteLine($"Searching for: {searchTerm}");
-
                 var result = await _expenditureService.SearchAsync(
-                    searchTerm,
+                    SearchText.Trim(),
                     1,
                     SearchPageSize);
 
                 cancellationToken.ThrowIfCancellationRequested();
 
-                Debug.WriteLine($"Total records: {result.TotalAmountOfRecords}");
-                Debug.WriteLine($"Returned records: {result.Items.Count}");
+                CurrentSearchPage = 1;
+                _totalSearchRecords = result.TotalAmountOfRecords;
 
-                Expenditures.Clear();
+                OnPropertyChanged(nameof(TotalSearchPages));
+                OnPropertyChanged(nameof(IsSearchPaginationVisible));
+                OnPropertyChanged(nameof(IsNextSearchPageEnabled));
 
-                foreach (var expenditure in result.Items)
-                {
-                    Expenditures.Add(new ExpendituresByMonthAndYear
-                    {
-                        Id = expenditure.Id,
-                        Date = expenditure.Date,
-                        Summary = expenditure.Summary,
-                        Amount = expenditure.Amount
-                    });
-                }
+                DisplaySearchResults(result.Items);
             }
             catch (OperationCanceledException)
             {
                 // A newer search has replaced this one.
             }
+        }
+
+        private async Task LoadSearchPageAsync(int page)
+        {
+            if (page < 1 || page > TotalSearchPages)
+                return;
+
+            if (!IsSearching)
+                return;
+
+            try
+            {
+                var result = await _expenditureService.SearchAsync(
+                    SearchText.Trim(),
+                    page,
+                    SearchPageSize);
+
+                if (SearchText.Trim().Length == 0)
+                    return;
+
+                CurrentSearchPage = page;
+
+                DisplaySearchResults(result.Items);
+            }
             catch (Exception ex)
             {
-                Debug.WriteLine($"SEARCH ERROR: {ex}");
+                System.Diagnostics.Debug.WriteLine(
+                    $"Search pagination failed: {ex.Message}");
+            }
+        }
+
+        private void DisplaySearchResults(
+            IReadOnlyList<ExpenditureListItem> items)
+        {
+            Expenditures.Clear();
+
+            foreach (var expenditure in items)
+            {
+                Expenditures.Add(new ExpendituresByMonthAndYear
+                {
+                    Id = expenditure.Id,
+                    Date = expenditure.Date,
+                    Summary = expenditure.Summary,
+                    Amount = expenditure.Amount
+                });
             }
         }
 

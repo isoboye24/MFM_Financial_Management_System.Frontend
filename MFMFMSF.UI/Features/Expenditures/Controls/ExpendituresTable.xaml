@@ -19,6 +19,9 @@
                 <!-- TABLE DATA -->
                 <RowDefinition Height="*"/>
 
+                <!-- PAGINATIONS -->
+                <RowDefinition Height="Auto"/>
+
             </Grid.RowDefinitions>
 
 
@@ -142,8 +145,8 @@
             <!-- ================================================= -->
 
             <Border
-            Grid.Row="1"
-            Style="{StaticResource TableHeaderContainer}">
+                Grid.Row="1"
+                Style="{StaticResource TableHeaderContainer}">
 
                 <Grid>
 
@@ -376,6 +379,74 @@
                 </ItemsControl>
 
             </ScrollViewer>
+
+
+            <!-- ================================================= -->
+            <!-- SEARCH PAGINATION -->
+            <!-- ================================================= -->
+
+            <Border
+                Grid.Row="3"
+                Margin="0,12,0,0"
+                Padding="8">
+
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+
+                        <Style.Triggers>
+                            <DataTrigger
+                    Binding="{Binding DataContext.IsSearchPaginationVisible,
+                                      ElementName=ExpendituresTableControl}"
+                    Value="True">
+
+                                <Setter Property="Visibility" Value="Visible"/>
+
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+
+                <StackPanel
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center">
+
+                    <Button
+                        Content="Previous"
+                        Style="{StaticResource SubtlePaginationButton}"
+                        Padding="12,6"
+                        Margin="0,0,8,0"
+                        Command="{Binding PreviousSearchPageCommand}"
+                        IsEnabled="{Binding DataContext.IsPreviousSearchPageEnabled,
+                                            ElementName=ExpendituresTableControl}"/>
+
+                    <TextBlock
+                        Text="{Binding DataContext.CurrentSearchPage,
+                                       ElementName=ExpendituresTableControl,
+                                       StringFormat='Page {0}'}"
+                        VerticalAlignment="Center"
+                        Margin="8,0"
+                        Style="{StaticResource TableSecondaryText}"/>
+
+                    <TextBlock
+                        Text="{Binding DataContext.TotalSearchPages,
+                                       ElementName=ExpendituresTableControl,
+                                       StringFormat='of {0}'}"
+                        VerticalAlignment="Center"
+                        Margin="4,0,8,0"
+                        Style="{StaticResource TableSecondaryText}"/>
+
+                    <Button
+                        Content="Next"
+                        Style="{StaticResource SubtlePaginationButton}"
+                        Padding="12,6"
+                        Command="{Binding NextSearchPageCommand}"
+                        IsEnabled="{Binding DataContext.IsNextSearchPageEnabled,
+                                            ElementName=ExpendituresTableControl}"/>
+
+                </StackPanel>
+            </Border>
 
         </Grid>
 
