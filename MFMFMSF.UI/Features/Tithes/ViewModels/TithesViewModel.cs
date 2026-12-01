@@ -517,7 +517,7 @@ namespace MFMFMSF.UI.Features.Tithes.ViewModels
                     var result = await _givingService.GetByMonthAndYearAsync(
                         SelectedMonth,
                         SelectedYear,
-                        "Offering",
+                        "Tithe",
                         page,
                         PageSize);
 
