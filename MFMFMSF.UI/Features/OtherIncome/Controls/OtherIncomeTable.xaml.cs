@@ -2,6 +2,8 @@
 using MFMFMSF.Core.Models.Givings;
 using MFMFMSF.UI.Commands;
 using MFMFMSF.UI.Features.Givings.Views;
+using MFMFMSF.UI.Features.Offering.ViewModels;
+using MFMFMSF.UI.Features.OtherIncome.ViewModels;
 using MFMFMSF.UI.Navigation;
 using System.Windows;
 using System.Windows.Controls;
@@ -91,6 +93,31 @@ namespace MFMFMSF.UI.Features.OtherIncome.Controls
                 typeof(IGivingCategoryService),
                 typeof(OtherIncomeTable),
                 new PropertyMetadata(null));
+
+
+
+        private void ClearSearchButton_Click(object sender, RoutedEventArgs e)
+        {
+            SearchTextBox.Clear();
+            SearchTextBox.Focus();
+        }
+
+        private async void PreviousPageButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is OtherIncomeViewModel viewModel)
+            {
+                await viewModel.GoToPreviousPageAsync();
+            }
+        }
+
+        private async void NextPageButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is OtherIncomeViewModel viewModel)
+            {
+                await viewModel.GoToNextPageAsync();
+            }
+        }
+
 
 
         // =====================================================
