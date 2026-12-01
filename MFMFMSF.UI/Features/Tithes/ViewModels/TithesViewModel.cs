@@ -176,7 +176,7 @@ namespace MFMFMSF.UI.Features.Tithes.ViewModels
 
 
 
-            Givings = await _givingService.GetByMonthAndYearAsync(SelectedMonth, SelectedYear, "Tithe", 1, 10);
+            await LoadGivingsAsync(1);
         }
 
 
@@ -333,6 +333,250 @@ namespace MFMFMSF.UI.Features.Tithes.ViewModels
         }
 
 
+        // =====================================================
+        // SEARCH AND PAGINATION
+        // =====================================================
+
+        private const int PageSize = 10;
+
+        public bool ShowPagination => HasPreviousPage || HasNextPage;
+
+        private CancellationTokenSource? _searchCancellationTokenSource;
+
+        private int _searchRequestVersion;
+
+        private string _searchText = string.Empty;
+
+        public string SearchText
+        {
+            get => _searchText;
+            set
+            {
+                if (_searchText == value)
+                    return;
+
+                _searchText = value;
+                OnPropertyChanged();
+
+                _ = DebounceSearchAsync();
+            }
+        }
+
+        private int _currentPage = 1;
+
+        public int CurrentPage
+        {
+            get => _currentPage;
+            private set
+            {
+                if (_currentPage == value)
+                    return;
+
+                _currentPage = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(HasPreviousPage));
+                OnPropertyChanged(nameof(ShowPagination));
+            }
+        }
+
+
+        public int TotalRecords
+        {
+            get => _totalRecords;
+            private set
+            {
+                if (_totalRecords == value)
+                    return;
+
+                _totalRecords = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(TotalPages));
+                OnPropertyChanged(nameof(HasNextPage));
+            }
+        }
+
+        public int TotalPages => (int)Math.Ceiling((double)TotalRecords / PageSize);
+
+        public bool HasPreviousPage => CurrentPage > 1;
+
+        private int _totalRecords;
+        private bool _hasNextPage;
+
+        public bool HasNextPage
+        {
+            get => _hasNextPage;
+            private set
+            {
+                if (_hasNextPage == value)
+                    return;
+
+                _hasNextPage = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(ShowPagination));
+            }
+        }
+
+        private bool _isLoadingGivings;
+
+        public bool IsLoadingGivings
+        {
+            get => _isLoadingGivings;
+            private set
+            {
+                if (_isLoadingGivings == value)
+                    return;
+
+                _isLoadingGivings = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private string _searchErrorMessage = string.Empty;
+
+        public string SearchErrorMessage
+        {
+            get => _searchErrorMessage;
+            private set
+            {
+                if (_searchErrorMessage == value)
+                    return;
+
+                _searchErrorMessage = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private async Task DebounceSearchAsync()
+        {
+            _searchCancellationTokenSource?.Cancel();
+            _searchCancellationTokenSource?.Dispose();
+
+            _searchCancellationTokenSource = new CancellationTokenSource();
+
+            var token = _searchCancellationTokenSource.Token;
+
+            try
+            {
+                await Task.Delay(350, token);
+
+                await LoadGivingsAsync(1);
+            }
+            catch (OperationCanceledException)
+            {
+                // A newer search was entered.
+            }
+        }
+
+        private async Task LoadGivingsAsync(int page)
+        {
+            var requestVersion = Interlocked.Increment(
+                ref _searchRequestVersion);
+
+            IsLoadingGivings = true;
+            SearchErrorMessage = string.Empty;
+
+            try
+            {
+                if (!string.IsNullOrWhiteSpace(SearchText))
+                {
+                    // GLOBAL SEARCH
+                    var result = await _givingService.SearchAsync(
+                        SearchText.Trim(),
+                        "Tithe",
+                        page,
+                        PageSize);
+
+                    // Ignore outdated responses.
+                    if (requestVersion != _searchRequestVersion)
+                        return;
+
+                    // Map search results to the existing table model.
+                    Givings = result.Items.Select(item =>
+                        new GivingByMonthAndYear
+                        {
+                            Id = item.Id,
+                            Date = item.Date,
+                            Amount = item.Amount,
+                            Summary = item.Summary,
+
+                            CategoryName = item.CategoryName,
+                            MessageTitle = item.MessageTitle,
+
+                            MeetingId = item.MeetingId,
+                            Minister = item.Minister,
+                            MeetingCategoryName = item.MeetingCategoryName
+                        }).ToList();
+
+                    TotalRecords = result.TotalAmountOfRecords;
+                    HasNextPage = page * PageSize < TotalRecords;
+                    CurrentPage = page;
+                }
+                else
+                {
+                    // NORMAL MONTHLY/YEARLY FILTERING
+                    var result = await _givingService.GetByMonthAndYearAsync(
+                        SelectedMonth,
+                        SelectedYear,
+                        "Offering",
+                        page,
+                        PageSize);
+
+                    if (requestVersion != _searchRequestVersion)
+                        return;
+
+                    Givings = result;
+
+                    TotalRecords = 0;
+                    HasNextPage = result.Count == PageSize;
+                    CurrentPage = page;
+                }
+            }
+            catch (Exception ex)
+            {
+                if (requestVersion == _searchRequestVersion)
+                {
+                    SearchErrorMessage = ex.Message;
+                }
+            }
+            finally
+            {
+                if (requestVersion == _searchRequestVersion)
+                {
+                    IsLoadingGivings = false;
+                }
+            }
+        }
+
+
+        public async Task GoToNextPageAsync()
+        {
+            if (!HasNextPage || IsLoadingGivings)
+                return;
+
+            await LoadGivingsAsync(CurrentPage + 1);
+        }
+
+        public async Task GoToPreviousPageAsync()
+        {
+            if (!HasPreviousPage || IsLoadingGivings)
+                return;
+
+            await LoadGivingsAsync(CurrentPage - 1);
+        }
+
+        public async Task GoToPageAsync(int page)
+        {
+            if (page < 1 || IsLoadingGivings)
+                return;
+
+            if (!string.IsNullOrWhiteSpace(SearchText) && page > TotalPages)
+                return;
+
+            if (string.IsNullOrWhiteSpace(SearchText) && page > CurrentPage + 1)
+                return;
+
+            await LoadGivingsAsync(page);
+        }
 
         private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {

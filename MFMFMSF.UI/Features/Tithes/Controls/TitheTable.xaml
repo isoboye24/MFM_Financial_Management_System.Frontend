@@ -18,6 +18,9 @@
                 <!-- TABLE DATA -->
                 <RowDefinition Height="*"/>
 
+                <!-- PAGINATION -->
+                <RowDefinition Height="Auto"/>
+
             </Grid.RowDefinitions>
 
 
@@ -44,54 +47,44 @@
                 <!-- ================================================ -->
 
                 <Grid Grid.Column="0"
-              Width="400"
-              Height="38"
-              HorizontalAlignment="Left">
+                     Width="400"
+                     Height="38"
+                     HorizontalAlignment="Left">
 
                     <Border
-                Background="{DynamicResource SurfaceBrush}"
-                BorderBrush="{DynamicResource BorderBrush}"
-                BorderThickness="1"
-                CornerRadius="8">
+                       Background="{DynamicResource SurfaceBrush}"
+                       BorderBrush="{DynamicResource BorderBrush}"
+                       BorderThickness="1"
+                       CornerRadius="8">
 
                         <Grid>
+                            <TextBox x:Name="SearchTextBox"
+                                Text="{Binding DataContext.SearchText,
+                                       RelativeSource={RelativeSource AncestorType=UserControl},
+                                       UpdateSourceTrigger=PropertyChanged}"
+                                VerticalContentAlignment="Center"
+                                Padding="35,8,10,8" />
 
-                            <!-- SEARCH ICON -->
+                            <!-- Placeholder -->
+                            <TextBlock Text="Search tithes..."
+                                IsHitTestVisible="False"
+                                VerticalAlignment="Center"
+                                Margin="35,0,0,0"
+                                Foreground="Gray">
 
-                            <materialDesign:PackIcon
-                        Kind="Magnify"
-                        Width="16"
-                        Height="16"
-                        Margin="12,0,0,0"
-                        HorizontalAlignment="Left"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource MutedTextBrush}"
-                        IsHitTestVisible="False"/>
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
 
-
-                            <!-- SEARCH TEXTBOX -->
-
-                            <TextBox
-                        Padding="34,0,12,0"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        FontFamily="Segoe UI"
-                        FontSize="11"
-                        Foreground="{DynamicResource PrimaryTextBrush}"
-                        VerticalContentAlignment="Center"/>
-
-
-                            <!-- PLACEHOLDER -->
-
-                            <TextBlock
-                        Text="Search tithes..."
-                        Margin="36,0,12,0"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource MutedTextBrush}"
-                        FontFamily="Segoe UI"
-                        FontSize="11"
-                        IsHitTestVisible="False"/>
-
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Text, ElementName=SearchTextBox}"
+                                                Value="">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
                         </Grid>
 
                     </Border>
@@ -104,13 +97,14 @@
                 <!-- ================================================ -->
 
                 <Button
-            Grid.Column="1"
-            Width="90"
-            Height="38"
-            Margin="8,0,0,0"
-            Content="Clear"
-            Style="{StaticResource SecondaryButton}"
-            Padding="12,0"/>
+                   Grid.Column="1"
+                   Width="90"
+                   Height="38"
+                   Margin="8,0,0,0"
+                   Content="Clear"
+                   Style="{StaticResource SecondaryButton}"
+                   Padding="12,0"
+                       Click="ClearSearchButton_Click"/>
 
             </Grid>
 
@@ -378,6 +372,59 @@
                 </ItemsControl>
 
             </ScrollViewer>
+
+
+            <!-- PAGINATION -->
+            <Border Grid.Row="3"
+Padding="15,12"
+Background="White">
+
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ShowPagination}"
+                     Value="True">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- PAGE NUMBER -->
+                    <TextBlock Grid.Column="0"
+           Text="{Binding CurrentPage,
+                  StringFormat='Page {0}'}"
+           VerticalAlignment="Center"
+           Style="{StaticResource TableSecondaryText}"/>
+
+                    <!-- NAVIGATION BUTTONS -->
+                    <StackPanel Grid.Column="1"
+            Orientation="Horizontal">
+
+                        <Button Content="Previous"
+            Style="{StaticResource SubtlePaginationButton}"
+            Padding="12,6"
+            Margin="0,0,8,0"
+            IsEnabled="{Binding HasPreviousPage}"
+            Click="PreviousPageButton_Click"/>
+
+                        <Button Content="Next"
+            Style="{StaticResource SubtlePaginationButton}"
+            Padding="12,6"
+            IsEnabled="{Binding HasNextPage}"
+            Click="NextPageButton_Click"/>
+
+                    </StackPanel>
+                </Grid>
+            </Border>
 
         </Grid>
     </Border>

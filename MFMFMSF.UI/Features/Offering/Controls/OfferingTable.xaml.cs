@@ -94,9 +94,7 @@ namespace MFMFMSF.UI.Features.Offering.Controls
                 new PropertyMetadata(null));
 
 
-        private void ClearSearchButton_Click(
-    object sender,
-    RoutedEventArgs e)
+        private void ClearSearchButton_Click(object sender, RoutedEventArgs e)
         {
             SearchTextBox.Clear();
             SearchTextBox.Focus();
@@ -110,9 +108,7 @@ namespace MFMFMSF.UI.Features.Offering.Controls
             }
         }
 
-        private async void NextPageButton_Click(
-            object sender,
-            RoutedEventArgs e)
+        private async void NextPageButton_Click(object sender, RoutedEventArgs e)
         {
             if (DataContext is OfferingViewModel viewModel)
             {

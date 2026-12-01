@@ -2,6 +2,7 @@
 using MFMFMSF.Core.Models.Givings;
 using MFMFMSF.UI.Commands;
 using MFMFMSF.UI.Features.Givings.Views;
+using MFMFMSF.UI.Features.Tithes.ViewModels;
 using MFMFMSF.UI.Navigation;
 using System.Windows;
 using System.Windows.Controls;
@@ -92,6 +93,31 @@ namespace MFMFMSF.UI.Features.Tithes.Controls
                 typeof(IGivingCategoryService),
                 typeof(TitheTable),
                 new PropertyMetadata(null));
+
+
+
+        private void ClearSearchButton_Click(object sender, RoutedEventArgs e)
+        {
+            SearchTextBox.Clear();
+            SearchTextBox.Focus();
+        }
+
+        private async void PreviousPageButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is TithesViewModel viewModel)
+            {
+                await viewModel.GoToPreviousPageAsync();
+            }
+        }
+
+        private async void NextPageButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is TithesViewModel viewModel)
+            {
+                await viewModel.GoToNextPageAsync();
+            }
+        }
+
 
 
         // =====================================================
