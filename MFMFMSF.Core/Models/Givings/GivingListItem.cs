@@ -8,5 +8,9 @@
         public string Summary { get; set; } = string.Empty;
         public string CategoryName { get; set; } = string.Empty;
         public string MessageTitle { get; set; } = string.Empty;
+
+        public Guid MeetingId { get; set; }
+        public string Minister { get; set; } = string.Empty;
+        public string MeetingCategoryName { get; set; } = string.Empty;
     }
 }

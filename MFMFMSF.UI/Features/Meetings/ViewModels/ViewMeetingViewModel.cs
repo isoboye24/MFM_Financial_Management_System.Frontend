@@ -7,7 +7,7 @@ using MFMFMSF.UI.Navigation;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
-using System.Runtime.CompilerServices;
+using System.Runtime.CompilerServices; 
 using System.Windows.Input;
 
 namespace MFMFMSF.UI.Features.Meetings.ViewModels
@@ -57,7 +57,6 @@ namespace MFMFMSF.UI.Features.Meetings.ViewModels
         }
 
 
-
         // =========================================================
         // GIVING TOTALS
         // =========================================================
@@ -66,7 +65,6 @@ namespace MFMFMSF.UI.Features.Meetings.ViewModels
         public decimal TotalOfferings => Givings.Where(x => string.Equals(x.CategoryName, "Offering", StringComparison.OrdinalIgnoreCase)).Sum(x => x.Amount);
         public decimal TotalSeeds => Givings.Where(x => string.Equals(x.CategoryName, "Seed", StringComparison.OrdinalIgnoreCase)).Sum(x => x.Amount);
         public decimal TotalOtherIncome => Givings.Where(x => string.Equals(x.CategoryName, "Other Income", StringComparison.OrdinalIgnoreCase)).Sum(x => x.Amount);
-
 
 
         // =========================================================
@@ -87,7 +85,6 @@ namespace MFMFMSF.UI.Features.Meetings.ViewModels
         }
 
 
-
         // =========================================================
         // GIVINGS COLLECTION CHANGED
         // =========================================================
@@ -102,6 +99,7 @@ namespace MFMFMSF.UI.Features.Meetings.ViewModels
             OnPropertyChanged(nameof(TotalOtherIncome));
         }
 
+
         // =========================================================
         // Refresh Meeting Data
         // =========================================================
@@ -109,8 +107,6 @@ namespace MFMFMSF.UI.Features.Meetings.ViewModels
         {
             await LoadAsync();
         }
-
-
 
 
         // =====================================================

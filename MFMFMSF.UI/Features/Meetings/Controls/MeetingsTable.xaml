@@ -489,47 +489,47 @@
                     </Style>
                 </Border.Style>
 
-                <StackPanel
-        Orientation="Horizontal"
-        HorizontalAlignment="Right"
-        VerticalAlignment="Center">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
-                    <Button
-            Content="Previous"
-            Style="{StaticResource SubtlePaginationButton}"
-            Padding="12,6"
-            Margin="0,0,8,0"
-            Command="{Binding DataContext.PreviousSearchPageCommand,
-                              ElementName=MeetingsTableControl}"
-            IsEnabled="{Binding DataContext.IsPreviousSearchPageEnabled,
-                                ElementName=MeetingsTableControl}"/>
+                    <!-- PAGE NUMBER -->
+                    <TextBlock Grid.Column="0"
+    Text="{Binding DataContext.CurrentSearchPage,
+                        ElementName=MeetingsTableControl,
+           StringFormat='Page {0}'}"
+    VerticalAlignment="Center"
+    Style="{StaticResource TableSecondaryText}"/>
 
-                    <TextBlock
-            Text="{Binding DataContext.CurrentSearchPage,
-                           ElementName=MeetingsTableControl,
-                           StringFormat='Page {0}'}"
-            VerticalAlignment="Center"
-            Margin="8,0"
-            Style="{StaticResource TableSecondaryText}"/>
+                    <!-- NAVIGATION BUTTONS -->
+                    <StackPanel Grid.Column="1"
+     Orientation="Horizontal">
 
-                    <TextBlock
-            Text="{Binding DataContext.TotalSearchPages,
-                           ElementName=MeetingsTableControl,
-                           StringFormat='of {0}'}"
-            VerticalAlignment="Center"
-            Margin="4,0,8,0"
-            Style="{StaticResource TableSecondaryText}"/>
+                        <Button
+Content="Previous"
+Style="{StaticResource SubtlePaginationButton}"
+Padding="12,6"
+Margin="0,0,8,0"
+Command="{Binding DataContext.PreviousSearchPageCommand,
+                  ElementName=MeetingsTableControl}"
+IsEnabled="{Binding DataContext.IsPreviousSearchPageEnabled,
+                    ElementName=MeetingsTableControl}"/>
 
-                    <Button
-            Content="Next"
-            Style="{StaticResource SubtlePaginationButton}"
-            Padding="12,6"
-            Command="{Binding DataContext.NextSearchPageCommand,
-                              ElementName=MeetingsTableControl}"
-            IsEnabled="{Binding DataContext.IsNextSearchPageEnabled,
-                                ElementName=MeetingsTableControl}"/>
+                        <Button
+Content="Next"
+Style="{StaticResource SubtlePaginationButton}"
+Padding="12,6"
+Command="{Binding DataContext.NextSearchPageCommand,
+                  ElementName=MeetingsTableControl}"
+IsEnabled="{Binding DataContext.IsNextSearchPageEnabled,
+                    ElementName=MeetingsTableControl}"/>
 
-                </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                
             </Border>
 
         </Grid>

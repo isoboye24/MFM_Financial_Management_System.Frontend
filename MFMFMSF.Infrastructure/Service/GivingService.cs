@@ -1,4 +1,5 @@
 ﻿using MFMFMSF.Core.Interfaces;
+using MFMFMSF.Core.Models.GivingCategories;
 using MFMFMSF.Core.Models.Givings;
 using System.Net.Http.Json;
 
@@ -84,6 +85,36 @@ namespace MFMFMSF.Infrastructure.Service
             var givings = await _httpClient.GetFromJsonAsync<List<GivingByMonthAndYear>>(url);
 
             return givings ?? [];
+        }
+
+        public async Task<GivingSearchResult> SearchAsync(string searchTerm, string categoryName, int page, int recordsPerPage)
+        {
+            var url = $"{Endpoint}/search" +
+             $"?searchTerm={Uri.EscapeDataString(searchTerm)}" +
+             $"&categoryName={Uri.EscapeDataString(categoryName)}" +
+             $"&page={page}" +
+             $"&recordsPerPage={recordsPerPage}";
+
+            var response = await _httpClient.GetAsync(url);
+
+            response.EnsureSuccessStatusCode();
+
+            var givings = await response.Content
+                .ReadFromJsonAsync<List<GivingListItem>>();
+
+            var totalCount = 0;
+
+            if (response.Headers.TryGetValues(
+                "Total-amount-of-records", out var values))
+            {
+                int.TryParse(values.FirstOrDefault(), out totalCount);
+            }
+
+            return new GivingSearchResult
+            {
+                Items = givings ?? [],
+                TotalAmountOfRecords = totalCount
+            };
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using MFMFMSF.Core.Models.Givings;
+﻿using MFMFMSF.Core.Models.GivingCategories;
+using MFMFMSF.Core.Models.Givings;
 
 namespace MFMFMSF.Core.Interfaces
 {
@@ -13,5 +14,7 @@ namespace MFMFMSF.Core.Interfaces
         Task<AnnualGivingStatistics> GetAnnualStatisticsAsync(int year);
         Task<TotalGivingStatistics> GetTotalStatisticsAsync();
         Task<IReadOnlyList<GivingByMonthAndYear>> GetByMonthAndYearAsync(int month, int year, string? categoryName, int page, int recordsPerPage);
+
+        Task<GivingSearchResult> SearchAsync(string searchTerm, string categoryName, int page, int recordsPerPage);
     }
 }
