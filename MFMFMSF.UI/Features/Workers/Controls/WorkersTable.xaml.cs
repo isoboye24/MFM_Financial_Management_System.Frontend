@@ -136,6 +136,12 @@ namespace MFMFMSF.UI.Features.Workers.Controls
                 new PropertyMetadata(null));
 
 
+        private void ClearSearchButton_Click(object sender, RoutedEventArgs e)
+        {
+            SearchTextBox.Clear();
+            SearchTextBox.Focus();
+        }
+
         // =====================================================
         // ACTIONS
         // =====================================================

@@ -1,4 +1,5 @@
 ﻿<UserControl x:Class="MFMFMSF.UI.Features.Workers.Controls.WorkersTable"
+             x:Name="WorkersTableControl"
      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
      xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
@@ -17,6 +18,9 @@
 
                 <!-- TABLE DATA -->
                 <RowDefinition Height="*"/>
+
+                <!-- PAGINATIONS -->
+                <RowDefinition Height="Auto"/>
 
             </Grid.RowDefinitions>
 
@@ -44,53 +48,73 @@
                 <!-- ================================================ -->
 
                 <Grid Grid.Column="0"
-              Width="400"
-              Height="38"
-              HorizontalAlignment="Left">
+                   Width="400"
+                   Height="38"
+                   HorizontalAlignment="Left">
 
                     <Border
-                Background="{DynamicResource SurfaceBrush}"
-                BorderBrush="{DynamicResource BorderBrush}"
-                BorderThickness="1"
-                CornerRadius="8">
+                         Background="{DynamicResource SurfaceBrush}"
+                         BorderBrush="{DynamicResource BorderBrush}"
+                         BorderThickness="1"
+                         CornerRadius="8">
 
                         <Grid>
 
                             <!-- SEARCH ICON -->
 
                             <materialDesign:PackIcon
-                        Kind="Magnify"
-                        Width="16"
-                        Height="16"
-                        Margin="12,0,0,0"
-                        HorizontalAlignment="Left"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource MutedTextBrush}"
-                        IsHitTestVisible="False"/>
+                                 Kind="Magnify"
+                                 Width="16"
+                                 Height="16"
+                                 Margin="12,0,0,0"
+                                 HorizontalAlignment="Left"
+                                 VerticalAlignment="Center"
+                                 Foreground="{DynamicResource MutedTextBrush}"
+                                 IsHitTestVisible="False"/>
 
 
                             <!-- SEARCH TEXTBOX -->
 
                             <TextBox
-                        Padding="34,0,12,0"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        FontFamily="Segoe UI"
-                        FontSize="11"
-                        Foreground="{DynamicResource PrimaryTextBrush}"
-                        VerticalContentAlignment="Center"/>
+                                 x:Name="SearchTextBox"
+                                 Padding="34,0,12,0"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 FontFamily="Segoe UI"
+                                 FontSize="11"
+                                 Foreground="{DynamicResource PrimaryTextBrush}"
+                                 VerticalContentAlignment="Center"
+                                 Text="{Binding DataContext.SearchText,
+                                                ElementName=WorkersTableControl,
+                                                UpdateSourceTrigger=PropertyChanged}"/>
 
 
                             <!-- PLACEHOLDER -->
 
                             <TextBlock
-                        Text="Search workers..."
-                        Margin="36,0,12,0"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource MutedTextBrush}"
-                        FontFamily="Segoe UI"
-                        FontSize="11"
-                        IsHitTestVisible="False"/>
+                                 Text="Search worker..."
+                                 Margin="36,0,12,0"
+                                 VerticalAlignment="Center"
+                                 Foreground="{DynamicResource MutedTextBrush}"
+                                 FontFamily="Segoe UI"
+                                 FontSize="11"
+                                 IsHitTestVisible="False">
+
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+
+                                        <Style.Triggers>
+                                            <DataTrigger
+                                 Binding="{Binding Text, ElementName=SearchTextBox}"
+                                 Value="">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+
+                            </TextBlock>
 
                         </Grid>
 
@@ -104,13 +128,14 @@
                 <!-- ================================================ -->
 
                 <Button
-            Grid.Column="1"
-            Width="90"
-            Height="38"
-            Margin="8,0,0,0"
-            Content="Clear"
-            Style="{StaticResource SecondaryButton}"
-            Padding="12,0"/>
+                     Grid.Column="1"
+                     Width="90"
+                     Height="38"
+                     Margin="8,0,0,0"
+                     Content="Clear"
+                     Style="{StaticResource SecondaryButton}"
+                     Padding="12,0"
+                     Click="ClearSearchButton_Click"/>
 
             </Grid>
 
@@ -408,6 +433,74 @@
                 </ItemsControl>
 
             </ScrollViewer>
+
+
+            <!-- ================================================= -->
+            <!-- SEARCH AND PAGINATION -->
+            <!-- ================================================= -->
+
+            <Border
+                 Grid.Row="3"
+                 Margin="0,12,0,0"
+                 Padding="8">
+
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+
+                        <Style.Triggers>
+                            <DataTrigger
+                                 Binding="{Binding DataContext.IsSearchPaginationVisible,
+                                                   ElementName=WorkersTableControl}"
+                                 Value="True">
+
+                                <Setter Property="Visibility" Value="Visible"/>
+
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+
+                <StackPanel
+                     Orientation="Horizontal"
+                     HorizontalAlignment="Right"
+                     VerticalAlignment="Center">
+
+                    <Button
+                         Content="Previous"
+                         Style="{StaticResource SubtlePaginationButton}"
+                         Padding="12,6"
+                         Margin="0,0,8,0"
+                         Command="{Binding PreviousSearchPageCommand}"
+                         IsEnabled="{Binding DataContext.IsPreviousSearchPageEnabled,
+                                             ElementName=WorkersTableControl}"/>
+
+                    <TextBlock
+                         Text="{Binding DataContext.CurrentSearchPage,
+                                        ElementName=WorkersTableControl,
+                                        StringFormat='Page {0}'}"
+                         VerticalAlignment="Center"
+                         Margin="8,0"
+                         Style="{StaticResource TableSecondaryText}"/>
+
+                    <TextBlock
+                         Text="{Binding DataContext.TotalSearchPages,
+                                        ElementName=WorkersTableControl,
+                                        StringFormat='of {0}'}"
+                         VerticalAlignment="Center"
+                         Margin="4,0,8,0"
+                         Style="{StaticResource TableSecondaryText}"/>
+
+                    <Button
+                         Content="Next"
+                         Style="{StaticResource SubtlePaginationButton}"
+                         Padding="12,6"
+                         Command="{Binding NextSearchPageCommand}"
+                         IsEnabled="{Binding DataContext.IsNextSearchPageEnabled,
+                                             ElementName=WorkersTableControl}"/>
+
+                </StackPanel>
+            </Border>
 
         </Grid>
     </Border>

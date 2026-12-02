@@ -13,6 +13,6 @@
         public string GenderName { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
         public string ImagePath { get; set; } = string.Empty;
-        public DateOnly CreatedAt { get; set; }
+        public DateTime CreatedAt { get; set; }
     }
 }
