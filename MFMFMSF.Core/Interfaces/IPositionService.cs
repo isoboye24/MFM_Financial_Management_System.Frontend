@@ -4,6 +4,7 @@ namespace MFMFMSF.Core.Interfaces
 {
     public interface IPositionService
     {
+        Task<bool> Exists(string name);
         Task CreateAsync(CreatePositionRequest request);
         Task<IReadOnlyList<PositionListItem>> GetAllAsync();
         Task<PositionDetail> GetByIdAsync(Guid id);

@@ -1,8 +1,6 @@
 ﻿using MaterialDesignThemes.Wpf;
 using MFMFMSF.Core.Interfaces;
 using MFMFMSF.Core.Models.Positions;
-using MFMFMSF.Infrastructure.Service;
-using MFMFMSF.UI.Features.Settings.Controls.Categories.MeetingCategories;
 using MFMFMSF.UI.Features.Settings.Controls.Members.Positions;
 using System.Net.Http;
 using System.Windows;
@@ -38,55 +36,69 @@ namespace MFMFMSF.UI.Features.Settings.Controls.Members
         {           
             try
             {
-                if (_editingPositionId == null)
-                {
-                    // CREATE
-                    var request = new CreatePositionRequest
-                    {
-                        Name = PositionControl.PositionName.Trim()
-                    };
+                var exists = await _positionService.Exists(PositionControl.PositionName.Trim());
 
-                    await _positionService.CreateAsync(request);
+                if (exists)
+                {
                     MessageBox.Show(
-                        "Position created successfully.",
-                        "Position",
+                        "A position with this same name already exists.",
+                        "Duplicate Position",
                         MessageBoxButton.OK,
-                        MessageBoxImage.Information);
+                        MessageBoxImage.Warning);
+
+                    return;
                 }
                 else
                 {
-                    // UPDATE
-                    var request = new UpdatePositionRequest
+                    if (_editingPositionId == null)
                     {
-                        Name = PositionControl.PositionName.Trim()
-                    };
+                        // CREATE
+                        var request = new CreatePositionRequest
+                        {
+                            Name = PositionControl.PositionName.Trim()
+                        };
 
-                    await _positionService.UpdateAsync(_editingPositionId.Value, request);
+                        await _positionService.CreateAsync(request);
+                        MessageBox.Show(
+                            "Position created successfully.",
+                            "Position",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Information);
+                    }
+                    else
+                    {
+                        // UPDATE
+                        var request = new UpdatePositionRequest
+                        {
+                            Name = PositionControl.PositionName.Trim()
+                        };
 
-                    MessageBox.Show(
-                        "Position updated successfully.",
-                        "Position",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Information);
-                }
+                        await _positionService.UpdateAsync(_editingPositionId.Value, request);
 
+                        MessageBox.Show(
+                            "Position updated successfully.",
+                            "Position",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Information);
+                    }
 
-                // Reset form
+                    // Reset form
 
-                PositionControl.PositionName =
-                    string.Empty;
+                    PositionControl.PositionName =
+                        string.Empty;
 
-                PositionControl.ButtonText =
-                    "Create";
+                    PositionControl.ButtonText =
+                        "Create";
 
-                PositionControl.ButtonIcon =
-                    PackIconKind.Plus;
+                    PositionControl.ButtonIcon =
+                        PackIconKind.Plus;
 
-                _editingPositionId = null;
+                    _editingPositionId = null;
 
-                // Refresh list
+                    // Refresh list
 
-                await PositionsListControl.LoadAsync();
+                    await PositionsListControl.LoadAsync();
+                }                
             }
             catch (HttpRequestException)
             {
