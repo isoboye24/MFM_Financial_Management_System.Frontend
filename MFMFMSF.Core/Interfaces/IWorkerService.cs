@@ -4,6 +4,7 @@ namespace MFMFMSF.Core.Interfaces
 {
     public interface IWorkerService
     {
+        Task<bool> Exists(string FirstName, string LastName, string PhoneNumber);
         Task CreateAsync(CreateWorkerRequest request);
         Task<string> UploadImageAsync(string imagePath);
 

@@ -274,29 +274,56 @@ namespace MFMFMSF.UI.Features.Workers.ViewModels
                 imagePath = _currentImagePath;
             }
 
-
-            var request = new UpdateWorkerRequest
+            try
             {
-                FirstName = FirstName.Trim(),
-                LastName = LastName.Trim(),
-                Address = string.IsNullOrWhiteSpace(Address) ? null : Address.Trim(),
-                PhoneNumber = string.IsNullOrWhiteSpace(PhoneNumber) ? null : PhoneNumber.Trim(),
-                Email = string.IsNullOrWhiteSpace(Email) ? null : Email.Trim(),
-                PositionId = SelectedPosition.Id,
-                GenderId = SelectedGender.Id,
-                ImagePath = imagePath
-            };
+                var exists = await _workerService.Exists(FirstName, LastName, PhoneNumber);
+
+                if (exists)
+                {
+                    MessageBox.Show(
+                        "A worker with this same name and phone number already exists.",
+                        "Duplicate Worker",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+
+                    return;
+                }
+                else
+                {
+                    var request = new UpdateWorkerRequest
+                    {
+                        FirstName = FirstName.Trim(),
+                        LastName = LastName.Trim(),
+                        Address = string.IsNullOrWhiteSpace(Address) ? null : Address.Trim(),
+                        PhoneNumber = string.IsNullOrWhiteSpace(PhoneNumber) ? null : PhoneNumber.Trim(),
+                        Email = string.IsNullOrWhiteSpace(Email) ? null : Email.Trim(),
+                        PositionId = SelectedPosition.Id,
+                        GenderId = SelectedGender.Id,
+                        ImagePath = imagePath
+                    };
 
 
-            await _workerService.UpdateAsync(WorkerId, request);
+                    await _workerService.UpdateAsync(WorkerId, request);
 
-            MessageBox.Show(
-                "Church worker updated successfully.",
-                "Success",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
+                    MessageBox.Show(
+                        "Church worker updated successfully.",
+                        "Success",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
 
-            _navigationService.GoBack();
+                    _navigationService.GoBack();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Unable to update the worker.\n\n{ex.Message}",
+                    "Update Failed",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+
+
         }
 
 

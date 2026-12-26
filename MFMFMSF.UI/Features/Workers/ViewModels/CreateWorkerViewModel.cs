@@ -278,39 +278,54 @@ namespace MFMFMSF.UI.Features.Workers.ViewModels
 
             try
             {
-                string? imagePath = null;
+                var exists = await _workerService.Exists(FirstName, LastName, PhoneNumber);
 
-                // Upload image only when selected.
-                if (!string.IsNullOrWhiteSpace(SelectedImagePath))
+                if (exists)
                 {
-                    imagePath = await _workerService.UploadImageAsync(
-                        SelectedImagePath);
+                    MessageBox.Show(
+                        "A worker with this same name and phone number already exists.",
+                        "Duplicate Worker",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+
+                    return;
                 }
-
-                var request = new CreateWorkerRequest
+                else
                 {
-                    FirstName = FirstName.Trim(),
-                    LastName = LastName.Trim(),
-                    Address = string.IsNullOrWhiteSpace(Address)
-                        ? null : Address.Trim(),
-                    PhoneNumber = string.IsNullOrWhiteSpace(PhoneNumber)
-                        ? null : PhoneNumber.Trim(),
-                    PositionId = SelectedPosition.Id,
-                    GenderId = SelectedGender.Id,
-                    Email = string.IsNullOrWhiteSpace(Email)
-                        ? null : Email.Trim(),
-                    ImagePath = imagePath
-                };
+                    string? imagePath = null;
 
-                await _workerService.CreateAsync(request);
+                    // Upload image only when selected.
+                    if (!string.IsNullOrWhiteSpace(SelectedImagePath))
+                    {
+                        imagePath = await _workerService.UploadImageAsync(
+                            SelectedImagePath);
+                    }
 
-                MessageBox.Show(
-                    "Worker created successfully.",
-                    "Success",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                    var request = new CreateWorkerRequest
+                    {
+                        FirstName = FirstName.Trim(),
+                        LastName = LastName.Trim(),
+                        Address = string.IsNullOrWhiteSpace(Address)
+                            ? null : Address.Trim(),
+                        PhoneNumber = string.IsNullOrWhiteSpace(PhoneNumber)
+                            ? null : PhoneNumber.Trim(),
+                        PositionId = SelectedPosition.Id,
+                        GenderId = SelectedGender.Id,
+                        Email = string.IsNullOrWhiteSpace(Email)
+                            ? null : Email.Trim(),
+                        ImagePath = imagePath
+                    };
 
-                ClearForm();
+                    await _workerService.CreateAsync(request);
+
+                    MessageBox.Show(
+                        "Worker created successfully.",
+                        "Success",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+
+                    ClearForm();
+                }                    
             }
             catch (Exception ex)
             {

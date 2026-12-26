@@ -1,5 +1,4 @@
 ﻿using MFMFMSF.Core.Interfaces;
-using MFMFMSF.Core.Models.Expenditures;
 using MFMFMSF.Core.Models.Workers;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -123,6 +122,20 @@ namespace MFMFMSF.Infrastructure.Service
                 Items = workers ?? [],
                 TotalAmountOfRecords = totalCount
             };
+        }
+
+        public async Task<bool> Exists(string FirstName, string LastName, string PhoneNumber)
+        {
+            var url = $"{Endpoint}/exists" +
+                      $"?firstName={Uri.EscapeDataString(FirstName)}" +
+                      $"&lastName={Uri.EscapeDataString(LastName)}" +
+                      $"&phoneNumber={Uri.EscapeDataString(PhoneNumber)}";
+
+            var response = await _httpClient.GetAsync(url);
+
+            response.EnsureSuccessStatusCode();
+
+            return await response.Content.ReadFromJsonAsync<bool>();
         }
     }
 }
