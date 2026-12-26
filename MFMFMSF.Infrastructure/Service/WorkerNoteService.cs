@@ -52,5 +52,18 @@ namespace MFMFMSF.Infrastructure.Service
             var response = await _httpClient.DeleteAsync($"{Endpoint}/{id}");
             response.EnsureSuccessStatusCode();
         }
+
+        public async Task<bool> Exists(string noteTitle, Guid memberId)
+        {
+            var url = $"{Endpoint}/exists" +
+                      $"?noteTitle={noteTitle}" +
+                      $"&memberId={memberId}";
+
+            var response = await _httpClient.GetAsync(url);
+
+            response.EnsureSuccessStatusCode();
+
+            return await response.Content.ReadFromJsonAsync<bool>();
+        }
     }
 }

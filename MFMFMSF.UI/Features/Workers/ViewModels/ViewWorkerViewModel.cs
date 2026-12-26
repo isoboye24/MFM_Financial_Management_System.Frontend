@@ -241,47 +241,62 @@ namespace MFMFMSF.UI.Features.Workers.ViewModels
 
             try
             {
-                if (IsEditMode && _editingNoteId.HasValue)
+                var exists = await _workerNoteService.Exists(NoteTitle, WorkerId);
+
+                if (exists)
                 {
-                    var request = new UpdateWorkerNoteRequest
-                    {
-                        Id = _editingNoteId.Value,
-                        NoteTitle = NoteTitle.Trim(),
-                        Note = Note.Trim(),
-                        MemberId = WorkerId
-                    };
-
-                    await _workerNoteService.UpdateAsync(request.Id, request);
-
                     MessageBox.Show(
-                        "Worker note updated successfully.",
-                        "Success",
+                        "A note with this title already exists.",
+                        "Duplicate Note",
                         MessageBoxButton.OK,
-                        MessageBoxImage.Information);
+                        MessageBoxImage.Warning);
 
-                    await LoadWorkerNotesAsync();
-                    CloseWorkerNoteForm();
+                    return;
                 }
                 else
                 {
-                    var request = new CreateWorkerNoteRequest
+                    if (IsEditMode && _editingNoteId.HasValue)
                     {
-                        NoteTitle = NoteTitle.Trim(),
-                        Note = Note.Trim(),
-                        MemberId = WorkerId
-                    };
+                        var request = new UpdateWorkerNoteRequest
+                        {
+                            Id = _editingNoteId.Value,
+                            NoteTitle = NoteTitle.Trim(),
+                            Note = Note.Trim(),
+                            MemberId = WorkerId
+                        };
 
-                    await _workerNoteService.CreateAsync(request);
+                        await _workerNoteService.UpdateAsync(request.Id, request);
 
-                    MessageBox.Show(
-                        "Worker note created successfully.",
-                        "Success",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Information);
+                        MessageBox.Show(
+                            "Worker note updated successfully.",
+                            "Success",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Information);
 
-                    await LoadWorkerNotesAsync();
-                    ClearForm();
-                }                    
+                        await LoadWorkerNotesAsync();
+                        CloseWorkerNoteForm();
+                    }
+                    else
+                    {
+                        var request = new CreateWorkerNoteRequest
+                        {
+                            NoteTitle = NoteTitle.Trim(),
+                            Note = Note.Trim(),
+                            MemberId = WorkerId
+                        };
+
+                        await _workerNoteService.CreateAsync(request);
+
+                        MessageBox.Show(
+                            "Worker note created successfully.",
+                            "Success",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Information);
+
+                        await LoadWorkerNotesAsync();
+                        ClearForm();
+                    }
+                }                                  
             }
             catch (Exception ex)
             {
