@@ -5,6 +5,7 @@ using MFMFMSF.UI.Commands;
 using MFMFMSF.UI.Navigation;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Net.Http;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
@@ -37,9 +38,9 @@ namespace MFMFMSF.UI.Features.Meetings.ViewModels
         // FORM PROPERTIES
         // =====================================================
 
-        private DateOnly? _date;
+        private DateTime? _date;
 
-        public DateOnly? Date
+        public DateTime? Date
         {
             get => _date;
             set => SetProperty(ref _date, value);
@@ -207,39 +208,70 @@ namespace MFMFMSF.UI.Features.Meetings.ViewModels
                 return;
             }
 
-
-            var request = new UpdateMeetingRequest
+            try
             {
-                MessageTitle = MessageTitle.Trim(),
+                var exists = await _meetingService.Exists(MinisterName, Date.Value.Year, Date.Value.Month, Date.Value.Day, SelectedMeetingCategory.Id);
 
-                Date =  Date.Value.ToDateTime(TimeOnly.MinValue),
+                if (exists)
+                {
+                    MessageBox.Show(
+                        "A service with this category already exists for the selected date.",
+                        "Duplicate Service",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
 
-                Summary = string.IsNullOrWhiteSpace(Summary)
-                    ? null
-                    : Summary.Trim(),
+                    return;
+                }
+                else
+                {
+                    var request = new UpdateMeetingRequest
+                    {
+                        MessageTitle = MessageTitle.Trim(),
 
-                Minister = MinisterName.Trim(),
+                        Date = Date.Value,
 
-                NoOfMaleAttendance = MaleAttendance,
+                        Summary = string.IsNullOrWhiteSpace(Summary) ? null : Summary.Trim(),
 
-                NoOfFemaleAttendance = FemaleAttendance,
+                        Minister = MinisterName.Trim(),
 
-                NoOfChildrenAttendance = ChildrenAttendance,
+                        NoOfMaleAttendance = MaleAttendance,
 
-                MeetingCategoryId = SelectedMeetingCategory.Id
-            };
+                        NoOfFemaleAttendance = FemaleAttendance,
 
+                        NoOfChildrenAttendance = ChildrenAttendance,
 
-            await _meetingService.UpdateAsync(MeetingId, request);
+                        MeetingCategoryId = SelectedMeetingCategory.Id
+                    };
 
+                    await _meetingService.UpdateAsync(MeetingId, request);
 
-            MessageBox.Show(
-                "Church service updated successfully.",
-                "Success",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
+                    MessageBox.Show(
+                        "Church service updated successfully.",
+                        "Success",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
 
-            _navigationService.GoBack();
+                    _navigationService.GoBack();
+                }
+            }
+            catch (HttpRequestException ex)
+            {
+                MessageBox.Show(
+                    $"Service could not be created.\n\n" +
+                    $"Message: {ex.Message}\n" +
+                    $"Status Code: {ex.StatusCode}",
+                    "Create Service Failed",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    ex.Message,
+                    "Unable to Create Giving",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }            
         }
 
 

@@ -96,5 +96,21 @@ namespace MFMFMSF.Infrastructure.Service
                 TotalAmountOfRecords = totalCount
             };
         }
+
+        public async Task<bool> Exists(string minister, int year, int month, int day, Guid meetingCategoryId)
+        {
+            var url = $"{Endpoint}/exists" +
+                      $"?minister={Uri.EscapeDataString(minister)}" +
+                      $"&year={year}" +
+                      $"&month={month}" +
+                      $"&day={day}" +
+                      $"&meetingCategoryId={Uri.EscapeDataString(meetingCategoryId.ToString())}";
+
+            var response = await _httpClient.GetAsync(url);
+
+            response.EnsureSuccessStatusCode();
+
+            return await response.Content.ReadFromJsonAsync<bool>();
+        }
     }
 }
