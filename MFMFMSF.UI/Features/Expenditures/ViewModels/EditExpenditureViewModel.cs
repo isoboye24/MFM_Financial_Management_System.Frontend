@@ -3,6 +3,7 @@ using MFMFMSF.Core.Models.Expenditures;
 using MFMFMSF.UI.Commands;
 using MFMFMSF.UI.Navigation;
 using System.ComponentModel;
+using System.Net.Http;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
@@ -120,25 +121,60 @@ namespace MFMFMSF.UI.Features.Expenditures.ViewModels
                 return;
             }
 
-            var request = new UpdateExpenditureRequest
+            try
             {
-                Amount = Amount,
-                Date = Date.Value,
-                Summary = Summary.Trim(),
-            };
+                // CHECK WHETHER EXPENDITURE ALREADY EXISTS
+                var exists = await _expenditureService.Exists(Summary.Trim(), Date.Value);
 
+                if (exists)
+                {
+                    MessageBox.Show(
+                        "An expenditure with this summary already exists for the selected date.",
+                        "Duplicate Expenditure",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
 
-            await _expenditureService.UpdateAsync(ExpenditureId, request);
+                    return;
+                }
+                else
+                {
+                    var request = new UpdateExpenditureRequest
+                    {
+                        Amount = Amount,
+                        Date = Date.Value,
+                        Summary = Summary.Trim(),
+                    };
 
+                    await _expenditureService.UpdateAsync(ExpenditureId, request);
 
-            MessageBox.Show(
-                "Expenditure updated successfully.",
-                "Success",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
+                    MessageBox.Show(
+                        "Expenditure updated successfully.",
+                        "Success",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
 
-
-            _navigationService.GoBack();
+                    _navigationService.GoBack();
+                }
+            }
+            catch (HttpRequestException ex)
+            {
+                MessageBox.Show(
+                    $"Expenditure could not be updated.\n\n" +
+                    $"Message: {ex.Message}\n" +
+                    $"Status Code: {ex.StatusCode}",
+                    "Update Expenditure Failed",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    ex.Message,
+                    "Unable to Update Expenditure",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+            
         }
 
 

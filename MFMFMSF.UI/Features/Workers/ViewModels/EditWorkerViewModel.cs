@@ -188,7 +188,6 @@ namespace MFMFMSF.UI.Features.Workers.ViewModels
                 bitmap.CacheOption = BitmapCacheOption.OnLoad;
                 bitmap.UriSource = imageUrl;
                 bitmap.EndInit();
-                bitmap.Freeze();
 
                 SelectedImagePreview = bitmap;
             }

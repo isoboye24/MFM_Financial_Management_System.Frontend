@@ -1,5 +1,6 @@
 ﻿using MFMFMSF.Core.Interfaces;
 using MFMFMSF.Core.Models.Expenditures;
+using System.Globalization;
 using System.Net.Http.Json;
 
 namespace MFMFMSF.Infrastructure.Service
@@ -107,6 +108,19 @@ namespace MFMFMSF.Infrastructure.Service
                 Items = expenditures ?? [],
                 TotalAmountOfRecords = totalCount
             };
+        }
+
+        public async Task<bool> Exists(string summary, DateTime date)
+        {
+            var url = $"{Endpoint}/exists" +
+                      $"?summary={Uri.EscapeDataString(summary.Trim())}" +
+                      $"&date={date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}";
+
+            var response = await _httpClient.GetAsync(url);
+
+            response.EnsureSuccessStatusCode();
+
+            return await response.Content.ReadFromJsonAsync<bool>();
         }
     }
 }

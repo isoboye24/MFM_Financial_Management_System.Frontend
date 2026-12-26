@@ -1,7 +1,5 @@
 ﻿using MFMFMSF.Core.Interfaces;
-using MFMFMSF.Core.Models.Expenditures;
 using MFMFMSF.Core.Models.Workers;
-using MFMFMSF.Infrastructure.Service;
 using MFMFMSF.UI.Commands;
 using MFMFMSF.UI.Features.Workers.Views;
 using MFMFMSF.UI.Navigation;

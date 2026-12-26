@@ -82,7 +82,6 @@ namespace MFMFMSF.UI.Features.Expenditures.ViewModels
                 return;
             }
 
-
             // AMOUNT
             if (Amount <= 0)
             {
@@ -94,7 +93,6 @@ namespace MFMFMSF.UI.Features.Expenditures.ViewModels
 
                 return;
             }
-
 
             // SUMMARY
             if (string.IsNullOrWhiteSpace(Summary))
@@ -110,25 +108,40 @@ namespace MFMFMSF.UI.Features.Expenditures.ViewModels
 
             try
             {
-                var request = new CreateExpenditureRequest
+                // CHECK WHETHER EXPENDITURE ALREADY EXISTS
+                var exists = await _expenditureService.Exists(Summary.Trim(), Date.Value);
+
+                if (exists)
                 {
-                    Amount = Amount,
-                    Date = Date.Value,
-                    Summary = Summary.Trim(),
-                };
+                    MessageBox.Show(
+                        "An expenditure with this summary already exists for the selected date.",
+                        "Duplicate Expenditure",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
 
+                    return;
+                }
 
-                await _expenditureService.CreateAsync(request);
+                else
+                {
+                    // CREATE EXPENDITURE
+                    var request = new CreateExpenditureRequest
+                    {
+                        Amount = Amount,
+                        Date = Date.Value,
+                        Summary = Summary.Trim()
+                    };
 
+                    await _expenditureService.CreateAsync(request);
 
-                MessageBox.Show(
-                    "Expenditure created successfully.",
-                    "Success",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                    MessageBox.Show(
+                        "Expenditure created successfully.",
+                        "Success",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
 
-
-                ClearForm();
+                    ClearForm();
+                }                   
             }
             catch (HttpRequestException ex)
             {

@@ -4,6 +4,7 @@ namespace MFMFMSF.Core.Interfaces
 {
     public interface IExpenditureService
     {
+        Task<bool> Exists(string summary, DateTime date);
         Task CreateAsync(CreateExpenditureRequest request);
         Task<IReadOnlyList<ExpenditureListItem>> GetAllAsync();
         Task<IReadOnlyList<ExpendituresByMonthAndYear>> GetByMonthAndYearAsync(int month, int year, int page, int recordsPerPage);
