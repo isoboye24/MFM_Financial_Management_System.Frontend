@@ -6,6 +6,7 @@ using MFMFMSF.UI.Features.Meetings.Views;
 using MFMFMSF.UI.Navigation;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Net.Http;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
@@ -188,32 +189,68 @@ namespace MFMFMSF.UI.Features.Givings.ViewModels
                 return;
             }
 
-            var request = new UpdateGivingRequest
+            try
             {
-                Amount = Amount,
-                Date = Date.Value,
-                Summary = Summary.Trim(),
-                MeetingId = MeetingId,
-                CategoryId = SelectedGivingCategory.Id
-            };
+                var exists = await _givingService.Exists(MeetingId, SelectedGivingCategory.Id);
+
+                if (exists)
+                {
+                    MessageBox.Show(
+                        "A giving with this category already exists for the selected meeting.",
+                        "Duplicate Giving",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+
+                    return;
+                }
+                else
+                {
+                    var request = new UpdateGivingRequest
+                    {
+                        Amount = Amount,
+                        Date = Date.Value,
+                        Summary = Summary.Trim(),
+                        MeetingId = MeetingId,
+                        CategoryId = SelectedGivingCategory.Id
+                    };
 
 
-            await _givingService.UpdateAsync(GivingId, request);
+                    await _givingService.UpdateAsync(GivingId, request);
 
 
-            MessageBox.Show(
-                "Giving updated successfully.",
-                "Success",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
+                    MessageBox.Show(
+                        "Giving updated successfully.",
+                        "Success",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
 
-            var previousPage = _navigationService.PreviousPage;
+                    var previousPage = _navigationService.PreviousPage;
 
-            _navigationService.GoBack();
+                    _navigationService.GoBack();
 
-            if (previousPage is ViewMeeting viewMeeting)
+                    if (previousPage is ViewMeeting viewMeeting)
+                    {
+                        await viewMeeting.RefreshAsync();
+                    }
+                }
+            }
+            catch (HttpRequestException ex)
             {
-                await viewMeeting.RefreshAsync();
+                MessageBox.Show(
+                        $"Giving could not be updated.\n\n" +
+                        $"Message: {ex.Message}\n" +
+                        $"Status Code: {ex.StatusCode}",
+                        "Update Giving Failed",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    ex.Message,
+                    "Unable to Update Giving",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
         }
 

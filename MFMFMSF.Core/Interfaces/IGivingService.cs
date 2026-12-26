@@ -5,6 +5,7 @@ namespace MFMFMSF.Core.Interfaces
 {
     public interface IGivingService
     {
+        Task<bool> Exists(Guid MeetingId, Guid CategoryId);
         Task CreateAsync(CreateGivingRequest request);
         Task<IReadOnlyList<GivingListItem>> GetByMeetingIdAsync(Guid meetingId);
         Task<GivingDetail> GetByIdAsync(Guid id);

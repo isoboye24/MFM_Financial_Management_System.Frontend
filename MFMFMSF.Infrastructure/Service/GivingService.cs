@@ -1,7 +1,9 @@
 ﻿using MFMFMSF.Core.Interfaces;
 using MFMFMSF.Core.Models.GivingCategories;
 using MFMFMSF.Core.Models.Givings;
+using System.Globalization;
 using System.Net.Http.Json;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace MFMFMSF.Infrastructure.Service
 {
@@ -115,6 +117,19 @@ namespace MFMFMSF.Infrastructure.Service
                 Items = givings ?? [],
                 TotalAmountOfRecords = totalCount
             };
+        }
+
+        public async Task<bool> Exists(Guid MeetingId, Guid CategoryId)
+        {
+            var url = $"{Endpoint}/exists" +
+                      $"?meetingId={Uri.EscapeDataString(MeetingId.ToString())}" +
+                      $"&categoryId={Uri.EscapeDataString(CategoryId.ToString())}";
+
+            var response = await _httpClient.GetAsync(url);
+
+            response.EnsureSuccessStatusCode();
+
+            return await response.Content.ReadFromJsonAsync<bool>();
         }
     }
 }

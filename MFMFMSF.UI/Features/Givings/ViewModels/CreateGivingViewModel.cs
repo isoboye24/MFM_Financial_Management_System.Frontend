@@ -1,6 +1,7 @@
 ﻿using MFMFMSF.Core.Interfaces;
 using MFMFMSF.Core.Models.GivingCategories;
 using MFMFMSF.Core.Models.Givings;
+using MFMFMSF.Infrastructure.Service;
 using MFMFMSF.UI.Commands;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -178,27 +179,43 @@ namespace MFMFMSF.UI.Features.Givings.ViewModels
 
             try
             {
-                var request = new CreateGivingRequest
+                var exists = await _givingService.Exists(MeetingId, SelectedGivingCategory.Id);
+
+                if (exists)
                 {
-                    Amount = Amount,
-                    Date = Date.Value,
-                    Summary = Summary.Trim(),
-                    MeetingId = MeetingId,
-                    CategoryId = SelectedGivingCategory.Id
-                };
+                    MessageBox.Show(
+                        "A giving with this category already exists for the selected meeting.",
+                        "Duplicate Giving",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+
+                    return;
+                }
+                else
+                {
+                    var request = new CreateGivingRequest
+                    {
+                        Amount = Amount,
+                        Date = Date.Value,
+                        Summary = Summary.Trim(),
+                        MeetingId = MeetingId,
+                        CategoryId = SelectedGivingCategory.Id
+                    };
 
 
-                await _givingService.CreateAsync(request);
+                    await _givingService.CreateAsync(request);
 
 
-                MessageBox.Show(
-                    "Giving created successfully.",
-                    "Success",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
+                    MessageBox.Show(
+                        "Giving created successfully.",
+                        "Success",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
 
 
-                ClearForm();
+                    ClearForm();
+                }
+                    
             }
             catch (HttpRequestException ex)
             {
