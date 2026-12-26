@@ -105,5 +105,17 @@ namespace MFMFMSF.Infrastructure.Service
 
             response.EnsureSuccessStatusCode();
         }
+
+        public async Task<bool> Exists(string name)
+        {
+            var url = $"{Endpoint}/exists" +
+                      $"?name={Uri.EscapeDataString(name)}";
+
+            var response = await _httpClient.GetAsync(url);
+
+            response.EnsureSuccessStatusCode();
+
+            return await response.Content.ReadFromJsonAsync<bool>();
+        }
     }
 }

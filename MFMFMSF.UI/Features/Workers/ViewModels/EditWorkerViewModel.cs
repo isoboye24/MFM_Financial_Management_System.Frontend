@@ -322,8 +322,6 @@ namespace MFMFMSF.UI.Features.Workers.ViewModels
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
-
-
         }
 
 

@@ -55,50 +55,65 @@ namespace MFMFMSF.UI.Features.Settings.Controls.Categories
 
             try
             {
-                if (_editingCategoryId == null)
-                {
-                    // CREATE
-                    await _meetingCategoryService
-                        .CreateAsync(categoryName);
+                var exists = await _meetingCategoryService.Exists(categoryName);
 
+                if (exists)
+                {
                     MessageBox.Show(
-                        "Meeting category created successfully.",
-                        "Meeting Category",
+                        "A meeting category with this same name already exists.",
+                        "Duplicate Meeting Category",
                         MessageBoxButton.OK,
-                        MessageBoxImage.Information);
+                        MessageBoxImage.Warning);
+
+                    return;
                 }
                 else
                 {
-                    // UPDATE
-                    await _meetingCategoryService.UpdateAsync(
-                        _editingCategoryId.Value,
-                        categoryName);
+                    if (_editingCategoryId == null)
+                    {
+                        // CREATE
+                        await _meetingCategoryService
+                            .CreateAsync(categoryName);
 
-                    MessageBox.Show(
-                        "Meeting category updated successfully.",
-                        "Meeting Category",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Information);
-                }
+                        MessageBox.Show(
+                            "Meeting category created successfully.",
+                            "Meeting Category",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Information);
+                    }
+                    else
+                    {
+                        // UPDATE
+                        await _meetingCategoryService.UpdateAsync(
+                            _editingCategoryId.Value,
+                            categoryName);
+
+                        MessageBox.Show(
+                            "Meeting category updated successfully.",
+                            "Meeting Category",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Information);
+                    }
 
 
-                // Reset form
+                    // Reset form
 
-                CreateMeetingCategoryControl.CategoryName =
-                    string.Empty;
+                    CreateMeetingCategoryControl.CategoryName =
+                        string.Empty;
 
-                CreateMeetingCategoryControl.ButtonText =
-                    "Create";
+                    CreateMeetingCategoryControl.ButtonText =
+                        "Create";
 
-                CreateMeetingCategoryControl.ButtonIcon =
-                    PackIconKind.Plus;
+                    CreateMeetingCategoryControl.ButtonIcon =
+                        PackIconKind.Plus;
 
-                _editingCategoryId = null;
+                    _editingCategoryId = null;
 
 
-                // Refresh list
+                    // Refresh list
 
-                await MeetingCategoriesListControl.LoadAsync();
+                    await MeetingCategoriesListControl.LoadAsync();
+                } 
             }
             catch (HttpRequestException)
             {
@@ -117,7 +132,6 @@ namespace MFMFMSF.UI.Features.Settings.Controls.Categories
                     MessageBoxImage.Error);
             }
         }
-
 
         // ==========================================
         // EDIT MEETING CATEGORY
@@ -170,8 +184,6 @@ namespace MFMFMSF.UI.Features.Settings.Controls.Categories
         }
 
 
-
-
         // ==========================================
         // CREATE / UPDATE GIVING CATEGORY
         // ==========================================
@@ -182,46 +194,60 @@ namespace MFMFMSF.UI.Features.Settings.Controls.Categories
 
             try
             {
-                if (_editingGivingCategoryId == null)
-                {
-                    // CREATE
-                    await _givingCategoryService.CreateAsync(categoryName);
+                var exists = await _givingCategoryService.Exists(categoryName);
 
+                if (exists)
+                {
                     MessageBox.Show(
-                        "Giving category created successfully.",
-                        "Giving Category",
+                        "A giving category with this same name already exists.",
+                        "Duplicate Giving Category",
                         MessageBoxButton.OK,
-                        MessageBoxImage.Information);
+                        MessageBoxImage.Warning);
+
+                    return;
                 }
                 else
                 {
-                    // UPDATE
-                    await _givingCategoryService.UpdateAsync(_editingGivingCategoryId.Value, categoryName);
+                    if (_editingGivingCategoryId == null)
+                    {
+                        // CREATE
+                        await _givingCategoryService.CreateAsync(categoryName);
 
-                    MessageBox.Show(
-                        "Giving category updated successfully.",
-                        "Giving Category",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Information);
+                        MessageBox.Show(
+                            "Giving category created successfully.",
+                            "Giving Category",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Information);
+                    }
+                    else
+                    {
+                        // UPDATE
+                        await _givingCategoryService.UpdateAsync(_editingGivingCategoryId.Value, categoryName);
+
+                        MessageBox.Show(
+                            "Giving category updated successfully.",
+                            "Giving Category",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Information);
+                    }
+
+                    // Reset form
+
+                    CreateGivingCategoryControl.CategoryName =
+                        string.Empty;
+
+                    CreateGivingCategoryControl.ButtonText =
+                        "Create";
+
+                    CreateGivingCategoryControl.ButtonIcon =
+                        PackIconKind.Plus;
+
+                    _editingGivingCategoryId = null;
+
+                    // Refresh list
+
+                    await GivingCategoriesListControl.LoadAsync();
                 }
-
-
-                // Reset form
-
-                CreateGivingCategoryControl.CategoryName =
-                    string.Empty;
-
-                CreateGivingCategoryControl.ButtonText =
-                    "Create";
-
-                CreateGivingCategoryControl.ButtonIcon =
-                    PackIconKind.Plus;
-
-                _editingGivingCategoryId = null;
-
-                // Refresh list
-
-                await GivingCategoriesListControl.LoadAsync();
             }
             catch (HttpRequestException)
             {
@@ -240,6 +266,7 @@ namespace MFMFMSF.UI.Features.Settings.Controls.Categories
                     MessageBoxImage.Error);
             }
         }
+
 
         // ==========================================
         // EDIT GIVING CATEGORY

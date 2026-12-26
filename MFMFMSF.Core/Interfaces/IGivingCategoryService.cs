@@ -4,6 +4,7 @@ namespace MFMFMSF.Core.Interfaces
 {
     public interface IGivingCategoryService
     {
+        Task<bool> Exists(string name);
         Task CreateAsync(string name);
         Task<IReadOnlyList<GivingCategoryListItem>> GetAllAsync();
         Task<GivingCategoryDetail> GetByIdAsync(Guid id);
