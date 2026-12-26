@@ -6,6 +6,7 @@ namespace MFMFMSF.Core.Interfaces
 {
     public interface IReportService
     {
+        Task<bool> Exists(int year, int month);
         Task CreateAsync(CreateMonthlyReportRequest request);
         Task DeleteAsync(Guid id);
         Task<(IReadOnlyList<FinancialSummaryMonthlyReportListItem> Reports, int TotalItems)>GetAllAsync(int page, int recordsPerPage);

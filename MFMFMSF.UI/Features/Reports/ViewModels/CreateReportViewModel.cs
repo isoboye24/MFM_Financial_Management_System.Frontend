@@ -1,11 +1,13 @@
 ﻿using MFMFMSF.Core.Interfaces;
 using MFMFMSF.Core.Models.Reports.Create;
+using MFMFMSF.Infrastructure.Service;
 using MFMFMSF.UI.Commands;
 using MFMFMSF.UI.Navigation;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace MFMFMSF.UI.Features.Reports.ViewModels
 {
@@ -55,15 +57,12 @@ namespace MFMFMSF.UI.Features.Reports.ViewModels
 
         public ICommand GenerateReportCommand { get; }
 
-        public CreateReportViewModel(
-            IReportService reportService,
-            INavigationService navigationService)
+        public CreateReportViewModel(IReportService reportService, INavigationService navigationService)
         {
             _reportService = reportService;
             _navigationService = navigationService;
 
-            GenerateReportCommand =
-                new RelayCommand(async _ => await GenerateReportAsync());
+            GenerateReportCommand = new RelayCommand(async _ => await GenerateReportAsync());
         }
 
 
@@ -112,25 +111,40 @@ namespace MFMFMSF.UI.Features.Reports.ViewModels
 
             try
             {
-                IsGenerating = true;
+                var exists = await _reportService.Exists(Year, Month);
 
-                var request = new CreateMonthlyReportRequest
+                if (exists)
                 {
-                    Month = Month,
-                    Year = Year,
-                    OpeningBalance = OpeningBalance.Value
-                };
+                    MessageBox.Show(
+                        "A report with this date already exists.",
+                        "Duplicate Report",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
 
-                await _reportService.CreateAsync(request);
+                    return;
+                }
+                else
+                {
+                    IsGenerating = true;
+
+                    var request = new CreateMonthlyReportRequest
+                    {
+                        Month = Month,
+                        Year = Year,
+                        OpeningBalance = OpeningBalance.Value
+                    };
+
+                    await _reportService.CreateAsync(request);
 
 
-                // -------------------------------------------------
-                // SHOW GENERATING ANIMATION
-                // -------------------------------------------------
+                    // -------------------------------------------------
+                    // SHOW GENERATING ANIMATION
+                    // -------------------------------------------------
 
-                await Task.Delay(2000);
+                    await Task.Delay(2000);
 
-                _navigationService.GoBack();
+                    _navigationService.GoBack();
+                }   
             }
             catch (Exception ex)
             {

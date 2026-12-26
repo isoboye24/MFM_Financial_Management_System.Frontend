@@ -70,5 +70,18 @@ namespace MFMFMSF.Infrastructure.Service
 
             return await response.Content.ReadAsByteArrayAsync();
         }
+
+        public async Task<bool> Exists(int year, int month)
+        {
+            var url = $"{Endpoint}/exists" +
+                      $"?year={year}" +
+                      $"&month={month}";
+
+            var response = await _httpClient.GetAsync(url);
+
+            response.EnsureSuccessStatusCode();
+
+            return await response.Content.ReadFromJsonAsync<bool>();
+        }
     }
 }
