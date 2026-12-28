@@ -1,9 +1,7 @@
 ﻿using MFMFMSF.Core.Interfaces;
 using MFMFMSF.Core.Models.GivingCategories;
 using MFMFMSF.Core.Models.Givings;
-using System.Globalization;
 using System.Net.Http.Json;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace MFMFMSF.Infrastructure.Service
 {
