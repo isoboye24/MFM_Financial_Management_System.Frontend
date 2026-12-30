@@ -13,7 +13,6 @@ namespace MFMFMSF.UI.Features.Workers.Views
     public partial class WorkersView : UserControl
     {
         private readonly WorkersViewModel _viewModel;
-        public event EventHandler<PeriodChangedEventArgs>? PeriodChanged;
         private readonly IWorkerService _workerService;
         private readonly IWorkerNoteService _workerNoteService;
 

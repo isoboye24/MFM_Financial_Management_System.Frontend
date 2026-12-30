@@ -19,6 +19,7 @@ namespace MFMFMSF.UI
         private readonly IWorkerService _workerService;
         private readonly IGenderService _genderService;
         private readonly IWorkerNoteService _workerNoteService;
+        private readonly IScriptureService _scriptureService;
 
 
         public MainWindow()
@@ -41,15 +42,17 @@ namespace MFMFMSF.UI
             _workerService = App.WorkerService;
             _genderService = App.GenderService;
             _workerNoteService = App.WorkerNoteService;
+            _scriptureService = App.ScriptureService;
 
             var incomeChart = new IncomeChart(_givingService);
             var incomeVsExpenditure = new IncomeVsExpenditure(_givingService, _expenditureService);
 
             DataContext = new MainViewModel(_navigation, _givingService, _expenditureService, incomeChart, incomeVsExpenditure, _meetingCategoryService, 
-                _meetingService, _givingCategoryService, _reportService, _positionService, _workerService, _genderService);
+                _meetingService, _givingCategoryService, _reportService, _positionService, _workerService, _genderService, _scriptureService);
 
             SidebarControl.SetNavigationService(_navigation, _meetingCategoryService, _meetingService, _givingCategoryService, _givingService, 
-                _expenditureService, _reportService, incomeChart, incomeVsExpenditure, _positionService, _workerService, _genderService, _workerNoteService);
+                _expenditureService, _reportService, incomeChart, incomeVsExpenditure, _positionService, _workerService, _genderService, 
+                _workerNoteService, _scriptureService);
         }
 
         private void TopBar_MinimizeRequested(object? sender, EventArgs e)

@@ -20,6 +20,7 @@ namespace MFMFMSF.UI.ViewModels
         private readonly IPositionService _positionService;
         private readonly IWorkerService _workerService;
         private readonly IGenderService _genderService;
+        private readonly IScriptureService _scriptureService;
 
         private UserControl _currentView;
 
@@ -37,7 +38,7 @@ namespace MFMFMSF.UI.ViewModels
         public MainViewModel(INavigationService navigationService, IGivingService givingService, IExpenditureService expenditureService, IncomeChart incomeChart, 
             IncomeVsExpenditure incomeVsExpenditure, IMeetingCategoryService meetingCategoryService, IMeetingService meetingService, 
             IGivingCategoryService givingCategoryService, IReportService reportService, IPositionService positionService, IWorkerService workerService, 
-            IGenderService genderService)
+            IGenderService genderService, IScriptureService scriptureService)
         {
             _navigation = navigationService;
             _meetingCategoryService = meetingCategoryService;
@@ -49,12 +50,13 @@ namespace MFMFMSF.UI.ViewModels
             _positionService = positionService;
             _workerService = workerService;
             _genderService = genderService;
+            _scriptureService = scriptureService;
 
             _navigation.PageChanged += OnPageChanged;
 
             // Initial page
             CurrentView = new DashboardView(_navigation, _meetingCategoryService, _meetingService, _givingCategoryService, _givingService, _expenditureService, incomeChart, 
-                incomeVsExpenditure, _reportService);
+                incomeVsExpenditure, _reportService, _scriptureService);
         }
 
 

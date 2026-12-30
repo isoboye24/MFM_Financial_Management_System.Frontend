@@ -18,10 +18,10 @@ namespace MFMFMSF.UI.Controls
         public void SetNavigationService(INavigationService navigation, IMeetingCategoryService meetingCategoryService, IMeetingService meetingService, 
             IGivingCategoryService givingCategoryService, IGivingService givingService, IExpenditureService expenditureService, IReportService reportService, 
             IncomeChart incomeChart, IncomeVsExpenditure incomeVsExpenditure, IPositionService positionService, IWorkerService workerService, 
-            IGenderService genderService, IWorkerNoteService workerNoteService)
+            IGenderService genderService, IWorkerNoteService workerNoteService, IScriptureService scriptureService)
         {
             DataContext = new SidebarViewModel(navigation, meetingCategoryService, meetingService, givingCategoryService, givingService, expenditureService, reportService, 
-                incomeChart, incomeVsExpenditure, positionService, workerService, genderService, workerNoteService);
+                incomeChart, incomeVsExpenditure, positionService, workerService, genderService, workerNoteService, scriptureService);
         }
 
         private void ClearNavigationSelection()

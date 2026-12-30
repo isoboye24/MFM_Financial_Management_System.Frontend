@@ -30,6 +30,7 @@ namespace MFMFMSF.UI.Features.Dashboard.ViewModels
         private readonly IWorkerService _workerService;
         private readonly IGenderService _genderService;
         private readonly IWorkerNoteService _workerNoteService;
+        private readonly IScriptureService _scriptureService;
 
         public ICommand NavigateDashboardCommand { get; }
         public ICommand NavigateMeetingsCommand { get; }
@@ -47,7 +48,7 @@ namespace MFMFMSF.UI.Features.Dashboard.ViewModels
         public SidebarViewModel(INavigationService navigation, IMeetingCategoryService meetingCategoryService, IMeetingService meetingService, 
             IGivingCategoryService givingCategoryService, IGivingService givingService, IExpenditureService expenditureService, IReportService reportService, IncomeChart incomeChart,
             IncomeVsExpenditure incomeVsExpenditure, IPositionService positionService, IWorkerService workerService, IGenderService genderService, 
-            IWorkerNoteService workerNoteService)
+            IWorkerNoteService workerNoteService, IScriptureService scriptureService)
         {
             _navigation = navigation;
             _meetingCategoryService = meetingCategoryService;
@@ -60,9 +61,10 @@ namespace MFMFMSF.UI.Features.Dashboard.ViewModels
             _workerService = workerService;
             _genderService = genderService;
             _workerNoteService = workerNoteService;
+            _scriptureService = scriptureService;
 
             NavigateDashboardCommand = new RelayCommand(_ =>  _navigation.Navigate(new DashboardView(_navigation, _meetingCategoryService, _meetingService, 
-                _givingCategoryService, _givingService, _expenditureService, incomeChart, incomeVsExpenditure, _reportService)));
+                _givingCategoryService, _givingService, _expenditureService, incomeChart, incomeVsExpenditure, _reportService, _scriptureService)));
 
             NavigateMeetingsCommand = new RelayCommand(_ =>  _navigation.Navigate(new MeetingsView(_navigation, _meetingCategoryService, _meetingService, 
                 _givingCategoryService, _givingService, _expenditureService)));
