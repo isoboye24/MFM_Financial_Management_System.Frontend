@@ -30,6 +30,12 @@ namespace MFMFMSF.UI.Features.Reports.Controls.FinancialSummaryReports
             DownloadReportCommand = new RelayCommandGeneric<FinancialSummaryMonthlyReportListItem>(DownloadReport);
         }
 
+        private void ClearSearchButton_Click(object sender, RoutedEventArgs e)
+        {
+            SearchTextBox.Clear();
+            SearchTextBox.Focus();
+        }
+
 
         // =====================================================
         // REORTS

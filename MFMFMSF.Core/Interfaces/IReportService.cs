@@ -13,5 +13,7 @@ namespace MFMFMSF.Core.Interfaces
 
         Task<FinancialSummaryMonthlyReportPDF> GetPDFDataAsync(Guid id);
         Task<byte[]> GetPDFAsync(Guid id);
+
+        Task<ReportSearchResult> SearchAsync(string searchTerm, int page, int recordsPerPage);
     }
 }
