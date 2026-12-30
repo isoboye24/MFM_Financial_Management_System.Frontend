@@ -1,5 +1,4 @@
-﻿
-using LiveChartsCore;
+﻿using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
 using MFMFMSF.Core.Interfaces;
@@ -145,11 +144,11 @@ namespace MFMFMSF.UI.Features.Reports.Controls.IncomeReports.Controls
             {
         new Axis
         {
-            Name = "Income (€)",
+            Name = "Income (₦)",
             NamePaint = new SolidColorPaint(labelColor),
             NameTextSize = 14,
 
-            Labeler = value => $"€{value:N0}",
+            Labeler = value => $"₦ {value:N0}",
             LabelsPaint = new SolidColorPaint(labelColor),
             TextSize = 11,
 
@@ -223,14 +222,6 @@ namespace MFMFMSF.UI.Features.Reports.Controls.IncomeReports.Controls
             RefreshChartTheme();
         }
 
-        /// <summary>
-        /// Rebuilds chart paints using the currently active theme resources.
-        /// Call this after switching the application's theme dictionaries.
-        /// </summary>
-        /// 
-
-
-
         private static LineSeries<double> CreateIncomeSeries(
             string name,
             double[] values,
@@ -257,9 +248,6 @@ namespace MFMFMSF.UI.Features.Reports.Controls.IncomeReports.Controls
                 GeometrySize = 7
             };
         }
-
-
-
 
         public void RefreshChartTheme()
         {

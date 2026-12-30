@@ -14,7 +14,7 @@
             Background="Transparent"
             BorderThickness="0"
             Foreground="#5B4CF3"
-            FontSize="8"
+            FontSize="12"
             FontWeight="SemiBold"
             Padding="0"
             Cursor="Hand"

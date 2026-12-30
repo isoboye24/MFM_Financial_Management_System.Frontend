@@ -79,7 +79,7 @@
                                 VerticalAlignment="Center"
                                 IsHitTestVisible="False">
 
-                        <TextBlock Text="{Binding TotalIncome, StringFormat={}{0:N0} €}"
+                        <TextBlock Text="{Binding TotalIncome, StringFormat={}₦ {0:N0}}"
                                    FontFamily="Segoe UI"
                                    FontSize="14"
                                    FontWeight="Bold"
@@ -126,7 +126,7 @@
                                            Margin="3,0,4,0"/>
 
                                 <TextBlock Grid.Column="2"
-                                           Text="{Binding Amount, StringFormat={}{0:N2} €}"
+                                           Text="{Binding Amount, StringFormat={}₦ {0:N2}}"
                                            FontFamily="Segoe UI"
                                            FontSize="12"
                                            Foreground="{DynamicResource PrimaryTextBrush}"

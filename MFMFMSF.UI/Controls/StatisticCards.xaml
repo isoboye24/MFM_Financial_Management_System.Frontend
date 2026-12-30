@@ -13,7 +13,7 @@
                 Margin="8"
                 Title="Offerings"
                 Amount="{Binding MonthlyGivingStatistics.MonthlyOfferings,
-                                 StringFormat={}€ {0:N2}}"
+                                 StringFormat={}₦ {0:N2}}"
                 Percentage="{Binding OfferingsTrend.Percentage}"
                 Comparison="{Binding ComparisonText}"
                 TrendArrow="{Binding OfferingsTrend.TrendArrow}"
@@ -27,7 +27,7 @@
                 Margin="8"
                 Title="Tithes"
                 Amount="{Binding MonthlyGivingStatistics.MonthlyTithes,
-                                 StringFormat={}€ {0:N2}}"
+                                 StringFormat={}₦ {0:N2}}"
                 Percentage="{Binding TithesTrend.Percentage}"
                 Comparison="{Binding ComparisonText}"
                 TrendArrow="{Binding TithesTrend.TrendArrow}"
@@ -41,7 +41,7 @@
                 Margin="8"
                 Title="Seeds (Faith Promise)"
                 Amount="{Binding MonthlyGivingStatistics.MonthlySeeds,
-                                 StringFormat={}€ {0:N2}}"
+                                 StringFormat={}₦ {0:N2}}"
                 Percentage="{Binding SeedsTrend.Percentage}"
                 Comparison="{Binding ComparisonText}"
                 TrendArrow="{Binding SeedsTrend.TrendArrow}"
@@ -55,7 +55,7 @@
                 Margin="8"
                 Title="Other Income"
                 Amount="{Binding MonthlyGivingStatistics.MonthlyOtherIncome,
-                                 StringFormat={}€ {0:N2}}"
+                                 StringFormat={}₦ {0:N2}}"
                 Percentage="{Binding OtherIncomeTrend.Percentage}"
                 Comparison="{Binding ComparisonText}"
                 TrendArrow="{Binding OtherIncomeTrend.TrendArrow}"
@@ -69,7 +69,7 @@
                 Margin="8"
                 Title="Total Expenditures"
                 Amount="{Binding MonthlyExpendituresStatistics.MonthlyExpenditures,
-                                 StringFormat={}€ {0:N2}}"
+                                 StringFormat={}₦ {0:N2}}"
                 Percentage="{Binding ExpendituresTrend.Percentage}"
                 Comparison="{Binding ComparisonText}"
                 TrendArrow="{Binding ExpendituresTrend.TrendArrow}"

@@ -63,7 +63,7 @@
                                    FontSize="12"/>
 
                         <TextBlock Text="{Binding OfferingsTotal,
-                                          StringFormat='€ {0:N2}'}"
+                                          StringFormat='₦ {0:N2}'}"
                                    Foreground="{DynamicResource PrimaryBrush}"
                                    FontSize="18"
                                    FontWeight="SemiBold"
@@ -85,7 +85,7 @@
                                    FontSize="12"/>
 
                         <TextBlock Text="{Binding TithesTotal,
-                                          StringFormat='€ {0:N2}'}"
+                                          StringFormat='₦ {0:N2}'}"
                                    Foreground="{DynamicResource InfoBrush}"
                                    FontSize="18"
                                    FontWeight="SemiBold"
@@ -107,7 +107,7 @@
                                    FontSize="12"/>
 
                         <TextBlock Text="{Binding SeedsTotal,
-                                          StringFormat='€ {0:N2}'}"
+                                          StringFormat='₦ {0:N2}'}"
                                    Foreground="{DynamicResource SuccessBrush}"
                                    FontSize="18"
                                    FontWeight="SemiBold"
@@ -128,7 +128,7 @@
                                    FontSize="12"/>
 
                         <TextBlock Text="{Binding OtherIncomeTotal,
-                                          StringFormat='€ {0:N2}'}"
+                                          StringFormat='₦ {0:N2}'}"
                                    Foreground="{DynamicResource WarningBrush}"
                                    FontSize="18"
                                    FontWeight="SemiBold"

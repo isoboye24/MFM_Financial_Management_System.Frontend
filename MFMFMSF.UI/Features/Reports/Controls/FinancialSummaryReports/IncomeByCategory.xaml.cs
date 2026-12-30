@@ -43,7 +43,7 @@ namespace MFMFMSF.UI.Features.Reports.Controls.FinancialSummaryReports
 
             var seeds = new PieSeries<double>
             {
-                Name = "Seeds (Faith Promise)",
+                Name = "Seeds (Vows)",
                 Values = new double[] { 22650 },
                 Fill = new SolidColorPaint(
                     new SKColor(255, 157, 46)),

@@ -436,7 +436,7 @@ namespace MFMFMSF.UI.Features.Dashboard.Controls
         }
 
         private static string FormatMoney(decimal amount) =>
-            amount.ToString("#,##0.00") + " €";
+            $"₦ {amount.ToString("#,##0.00")}";
 
         private void OnPropertyChanged(
             [CallerMemberName] string? propertyName = null)

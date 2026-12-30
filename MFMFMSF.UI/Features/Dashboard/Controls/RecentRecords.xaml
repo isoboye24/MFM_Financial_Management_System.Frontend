@@ -168,7 +168,7 @@
 
                                     <!-- Amount -->
                                     <TextBlock Grid.Column="3"
-                                               Text="{Binding Amount, StringFormat={}{0:N2} €}"
+                                               Text="{Binding Amount, StringFormat={}₦ {0:N2}}"
                                                Style="{DynamicResource RecentGivingDataText}"
                                                HorizontalAlignment="Right"/>
 

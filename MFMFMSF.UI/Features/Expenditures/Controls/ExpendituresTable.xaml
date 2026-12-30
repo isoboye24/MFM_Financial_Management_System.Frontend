@@ -280,7 +280,7 @@
 
                                     <TextBlock
                                     Grid.Column="1"
-                                    Text="{Binding Amount}"
+                                    Text="{Binding Amount, StringFormat=₦ {0:N2}}"
                                     Style="{StaticResource TableText}"
                                     Margin="8,0"/>
 

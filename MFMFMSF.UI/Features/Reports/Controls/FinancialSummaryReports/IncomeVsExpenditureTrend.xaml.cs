@@ -1,14 +1,10 @@
-﻿
-using MFMFMSF.Core.Interfaces;
+﻿using MFMFMSF.Core.Interfaces;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
 using LiveChartsCore.Measure;
 using SkiaSharp;
-using System;
 using System.Globalization;
-using System.Linq;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -247,7 +243,7 @@ namespace MFMFMSF.UI.Features.Reports.Controls.FinancialSummaryReports
                 DataLabelsPaint = new SolidColorPaint(incomeColor),
                 DataLabelsPosition = DataLabelsPosition.Top,
                 DataLabelsFormatter =
-                    point => $"{point.Coordinate.PrimaryValue:N0} €"
+                    point => $"₦ {point.Coordinate.PrimaryValue:N0}"
             };
 
             var expenditure = new LineSeries<double>
@@ -266,7 +262,7 @@ namespace MFMFMSF.UI.Features.Reports.Controls.FinancialSummaryReports
                 DataLabelsPaint = new SolidColorPaint(expenditureColor),
                 DataLabelsPosition = DataLabelsPosition.Top,
                 DataLabelsFormatter =
-                    point => $"{point.Coordinate.PrimaryValue:N0} €"
+                    point => $"₦ {point.Coordinate.PrimaryValue:N0}"
             };
 
             var netIncome = new ColumnSeries<double>
@@ -280,7 +276,7 @@ namespace MFMFMSF.UI.Features.Reports.Controls.FinancialSummaryReports
                 DataLabelsPaint = new SolidColorPaint(netIncomeColor),
                 DataLabelsPosition = DataLabelsPosition.Top,
                 DataLabelsFormatter =
-                    point => $"{point.Coordinate.PrimaryValue:N0} €"
+                    point => $"₦ {point.Coordinate.PrimaryValue:N0}"
             };
 
             Series = new ISeries[]
@@ -321,7 +317,7 @@ namespace MFMFMSF.UI.Features.Reports.Controls.FinancialSummaryReports
                     TextSize = 8,
                     LabelsPaint = new SolidColorPaint(
                         new SKColor(48, 54, 83)),
-                    Labeler = value => value.ToString("N0") + " €",
+                    Labeler = value => "₦ " + value.ToString("N0"),
                     SeparatorsPaint = new SolidColorPaint(
                         new SKColor(235, 237, 243))
                     {

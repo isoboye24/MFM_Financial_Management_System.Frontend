@@ -286,7 +286,7 @@
                                     <!-- AMOUNT -->
 
                                     <TextBlock Grid.Column="1"
-                                       Text="{Binding Amount, StringFormat=€ {0:N2}}"
+                                       Text="{Binding Amount, StringFormat=₦ {0:N2}}"
                                        FontSize="12"
                                        Foreground="{DynamicResource PrimaryTextBrush}"
                                        HorizontalAlignment="Left"

@@ -323,7 +323,7 @@
 
                                     <TextBlock
                                     Grid.Column="3"
-                                    Text="{Binding OpeningBalance, StringFormat=€ {0:N2}}"
+                                    Text="{Binding OpeningBalance, StringFormat=₦ {0:N2}}"
                                     Style="{StaticResource TableText}"
                                     HorizontalAlignment="Center"/>
 
@@ -334,7 +334,7 @@
 
                                     <TextBlock
                                     Grid.Column="4"
-                                    Text="{Binding TotalIncome, StringFormat=€ {0:N2}}"
+                                    Text="{Binding TotalIncome, StringFormat=₦ {0:N2}}"
                                     Style="{StaticResource TableText}"
                                     HorizontalAlignment="Center"/>
 
@@ -345,7 +345,7 @@
 
                                     <TextBlock
                                     Grid.Column="5"
-                                    Text="{Binding TotalExpenditure, StringFormat=€ {0:N2}}"
+                                    Text="{Binding TotalExpenditure, StringFormat=₦ {0:N2}}"
                                     Style="{StaticResource TableText}"
                                     HorizontalAlignment="Center"/>
 
@@ -356,7 +356,7 @@
 
                                     <TextBlock
                                     Grid.Column="6"
-                                    Text="{Binding ClosingBalance, StringFormat=€ {0:N2}}"
+                                    Text="{Binding ClosingBalance, StringFormat=₦ {0:N2}}"
                                     Style="{StaticResource TableText}"
                                     HorizontalAlignment="Center"/>
 
