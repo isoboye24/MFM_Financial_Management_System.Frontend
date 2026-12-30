@@ -36,7 +36,7 @@ namespace MFMFMSF.UI.Features.Settings.Controls.Members
         {           
             try
             {
-                var exists = await _positionService.Exists(PositionControl.PositionName.Trim());
+                var exists = await _positionService.Exists(PositionControl.PositionName.Trim(), _editingPositionId);
 
                 if (exists)
                 {

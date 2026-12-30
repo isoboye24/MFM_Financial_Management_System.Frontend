@@ -191,7 +191,7 @@ namespace MFMFMSF.UI.Features.Givings.ViewModels
 
             try
             {
-                var exists = await _givingService.Exists(MeetingId, SelectedGivingCategory.Id);
+                var exists = await _givingService.Exists(MeetingId, SelectedGivingCategory.Id, GivingId);
 
                 if (exists)
                 {

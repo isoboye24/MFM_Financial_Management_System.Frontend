@@ -210,7 +210,7 @@ namespace MFMFMSF.UI.Features.Meetings.ViewModels
 
             try
             {
-                var exists = await _meetingService.Exists(MinisterName, Date.Value.Year, Date.Value.Month, Date.Value.Day, SelectedMeetingCategory.Id);
+                var exists = await _meetingService.Exists(MinisterName, Date.Value.Year, Date.Value.Month, Date.Value.Day, SelectedMeetingCategory.Id, MeetingId);
 
                 if (exists)
                 {

@@ -124,7 +124,7 @@ namespace MFMFMSF.UI.Features.Expenditures.ViewModels
             try
             {
                 // CHECK WHETHER EXPENDITURE ALREADY EXISTS
-                var exists = await _expenditureService.Exists(Summary.Trim(), Date.Value);
+                var exists = await _expenditureService.Exists(Summary.Trim(), Date.Value, ExpenditureId);
 
                 if (exists)
                 {

@@ -276,7 +276,7 @@ namespace MFMFMSF.UI.Features.Workers.ViewModels
 
             try
             {
-                var exists = await _workerService.Exists(FirstName, LastName, PhoneNumber);
+                var exists = await _workerService.Exists(FirstName, LastName, PhoneNumber, WorkerId);
 
                 if (exists)
                 {

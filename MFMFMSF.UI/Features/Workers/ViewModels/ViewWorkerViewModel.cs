@@ -241,7 +241,7 @@ namespace MFMFMSF.UI.Features.Workers.ViewModels
 
             try
             {
-                var exists = await _workerNoteService.Exists(NoteTitle, WorkerId);
+                var exists = await _workerNoteService.Exists(NoteTitle, WorkerId, _editingNoteId);
 
                 if (exists)
                 {
