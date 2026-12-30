@@ -110,11 +110,16 @@ namespace MFMFMSF.Infrastructure.Service
             };
         }
 
-        public async Task<bool> Exists(string summary, DateTime date)
+        public async Task<bool> Exists(string summary, DateTime date, Guid? excludeId = null)
         {
             var url = $"{Endpoint}/exists" +
                       $"?summary={Uri.EscapeDataString(summary.Trim())}" +
                       $"&date={date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}";
+
+            if (excludeId.HasValue)
+            {
+                url += $"&excludeId={excludeId.Value}";
+            }
 
             var response = await _httpClient.GetAsync(url);
 

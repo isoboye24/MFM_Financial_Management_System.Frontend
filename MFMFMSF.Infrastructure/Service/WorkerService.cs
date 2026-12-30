@@ -124,12 +124,17 @@ namespace MFMFMSF.Infrastructure.Service
             };
         }
 
-        public async Task<bool> Exists(string FirstName, string LastName, string PhoneNumber)
+        public async Task<bool> Exists(string FirstName, string LastName, string PhoneNumber, Guid? excludeId = null)
         {
             var url = $"{Endpoint}/exists" +
                       $"?firstName={Uri.EscapeDataString(FirstName)}" +
                       $"&lastName={Uri.EscapeDataString(LastName)}" +
                       $"&phoneNumber={Uri.EscapeDataString(PhoneNumber)}";
+
+            if (excludeId.HasValue)
+            {
+                url += $"&excludeId={excludeId.Value}";
+            }
 
             var response = await _httpClient.GetAsync(url);
 

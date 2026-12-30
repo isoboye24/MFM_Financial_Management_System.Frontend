@@ -117,11 +117,16 @@ namespace MFMFMSF.Infrastructure.Service
             };
         }
 
-        public async Task<bool> Exists(Guid MeetingId, Guid CategoryId)
+        public async Task<bool> Exists(Guid MeetingId, Guid CategoryId, Guid? excludeId = null)
         {
             var url = $"{Endpoint}/exists" +
                       $"?meetingId={Uri.EscapeDataString(MeetingId.ToString())}" +
                       $"&categoryId={Uri.EscapeDataString(CategoryId.ToString())}";
+
+            if (excludeId.HasValue)
+            {
+                url += $"&excludeId={excludeId.Value}";
+            }
 
             var response = await _httpClient.GetAsync(url);
 

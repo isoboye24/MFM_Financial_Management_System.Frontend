@@ -4,7 +4,7 @@ namespace MFMFMSF.Core.Interfaces
 {
     public interface IMeetingService
     {
-        Task<bool> Exists(string minister, int year, int month, int day, Guid meetingCategoryId);
+        Task<bool> Exists(string minister, int year, int month, int day, Guid meetingCategoryId, Guid? excludeId = null);
 
         Task CreateAsync(CreateMeetingRequest request);
         Task<IReadOnlyList<MeetingListItem>> GetAllAsync();

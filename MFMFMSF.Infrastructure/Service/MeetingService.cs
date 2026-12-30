@@ -97,7 +97,7 @@ namespace MFMFMSF.Infrastructure.Service
             };
         }
 
-        public async Task<bool> Exists(string minister, int year, int month, int day, Guid meetingCategoryId)
+        public async Task<bool> Exists(string minister, int year, int month, int day, Guid meetingCategoryId, Guid? excludeId = null)
         {
             var url = $"{Endpoint}/exists" +
                       $"?minister={Uri.EscapeDataString(minister)}" +
@@ -105,6 +105,11 @@ namespace MFMFMSF.Infrastructure.Service
                       $"&month={month}" +
                       $"&day={day}" +
                       $"&meetingCategoryId={Uri.EscapeDataString(meetingCategoryId.ToString())}";
+
+            if (excludeId.HasValue)
+            {
+                url += $"&excludeId={excludeId.Value}";
+            }
 
             var response = await _httpClient.GetAsync(url);
 

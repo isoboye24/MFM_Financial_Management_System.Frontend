@@ -53,10 +53,15 @@ namespace MFMFMSF.Infrastructure.Service
             response.EnsureSuccessStatusCode();
         }
 
-        public async Task<bool> Exists(string name)
+        public async Task<bool> Exists(string name, Guid? excludeId = null)
         {
             var url = $"{Endpoint}/exists" +
                       $"?name={Uri.EscapeDataString(name)}";
+
+            if (excludeId.HasValue)
+            {
+                url += $"&excludeId={excludeId.Value}";
+            }
 
             var response = await _httpClient.GetAsync(url);
 
